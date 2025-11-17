@@ -22,7 +22,7 @@ class YearGlanceView extends WatchUi.GlanceView {
     View.onUpdate(dc);
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(0, 0, Graphics.FONT_MEDIUM, "Hello", Graphics.TEXT_JUSTIFY_LEFT);
+    dc.drawText(0, 0, Graphics.FONT_MEDIUM, "glance view", Graphics.TEXT_JUSTIFY_LEFT);
 
   }
 

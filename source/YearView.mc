@@ -23,13 +23,24 @@ class YearView extends WatchUi.View {
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
-    dc.drawText(
-      0,
-      0,
-      Graphics.FONT_MEDIUM,
-      "Hello",
-      Graphics.TEXT_JUSTIFY_LEFT
-    );
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
+    drawYearCircle(dc);
+    // drawDate(dc);
+    // drawDayLengthText(dc);
+    // drawDayLengthBar(dc);
+  }
+
+  function drawYearCircle(dc as Dc) {
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    var x = 60;
+    var y = 119;
+    var radius = 50;
+
+    dc.setPenWidth(2);
+
+
+    dc.drawCircle(x, y, radius);
   }
 
 

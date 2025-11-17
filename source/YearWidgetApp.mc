@@ -19,9 +19,9 @@ class YearWidgetApp extends Application.AppBase {
     return [new YearView()];
   }
 
-  function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
-    return [new YearGlanceView()];
-  }
+  // function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
+  //   return [new YearGlanceView()];
+  // }
 }
 
 function getApp() as YearWidgetApp {
