@@ -36,11 +36,36 @@ class YearView extends WatchUi.View {
     var x = 60;
     var y = 119;
     var radius = 50;
+    var rOpposite = 30;
 
     dc.setPenWidth(2);
-
-
     dc.drawCircle(x, y, radius);
+
+
+    var angleDeg = 0;
+    var angleRad = Math.toRadians(angleDeg);
+
+    // cos and sin are swapped and negated, fixes 90 degree rotation + inverted y axis
+    var needleX = x - radius * Math.sin(angleRad);
+    var needleY = y - radius * Math.cos(angleRad);
+
+    // Thicker end is opposite
+    var endRad = angleRad + Math.PI; // 180 degrees opposite
+    var p1Rad = endRad - Math.PI / 6;
+    var p2Rad = endRad + Math.PI / 6;
+
+    var p1X = x - rOpposite * Math.sin(p1Rad);
+    var p1Y = y - rOpposite * Math.cos(p1Rad);
+    var p2X = x - rOpposite * Math.sin(p2Rad);
+    var p2Y = y - rOpposite * Math.cos(p2Rad);
+
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.fillPolygon([
+        [Math.round(needleX), Math.round(needleY)],
+        [Math.round(p1X), Math.round(p1Y)],
+        [Math.round(p2X), Math.round(p2Y)]
+    ]);
+
   }
 
 
