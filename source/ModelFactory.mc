@@ -15,38 +15,37 @@ class ModelFactory {
     var currentDayOfYear = getDayOfYear(year, dateInfo.month, dateInfo.day);
     var daysInYear = isLeapYear(year) ? 366 : 365;
 
+    var here = Position.getInfo().position;
+    var currentDayMinutes = getDaylightMinutes(
+      Weather.getSunrise(here, today),
+      Weather.getSunset(here, today)
+    );
+
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
-    var here = Position.getInfo().position;
-    var dayDuration = new Time.Duration(Gregorian.SECONDS_PER_DAY);
 
-    var shortestDayMinutes = Gregorian.SECONDS_PER_DAY / 60;
-    var longestDayMinutes = 0;
-    var currentDayMinutes = 0;
+    var shortestDayMinutes = null;
+    var longestDayMinutes = null;
     var shortestDayOfYear = currentDayOfYear;
     var longestDayOfYear = currentDayOfYear;
 
-    var dayMoment = startOfYear;
-    for (var dayIndex = 1; dayIndex <= daysInYear; dayIndex++) {
+    var solsticeDayIndices = getSolsticeDayIndices(year);
+    for (var idx = 0; idx < solsticeDayIndices.size(); idx++) {
+      var dayIndex = solsticeDayIndices[idx];
+      var dayMoment = startOfYear.add(new Time.Duration((dayIndex - 1) * Gregorian.SECONDS_PER_DAY));
       var sunrise = Weather.getSunrise(here, dayMoment);
       var sunset = Weather.getSunset(here, dayMoment);
       var daylightMinutes = getDaylightMinutes(sunrise, sunset);
 
-      if (dayIndex == currentDayOfYear) {
-        currentDayMinutes = daylightMinutes;
-      }
-
-      if (daylightMinutes < shortestDayMinutes) {
+      if (shortestDayMinutes == null || daylightMinutes < shortestDayMinutes) {
         shortestDayMinutes = daylightMinutes;
         shortestDayOfYear = dayIndex;
       }
 
-      if (daylightMinutes > longestDayMinutes) {
+      if (longestDayMinutes == null || daylightMinutes > longestDayMinutes) {
         longestDayMinutes = daylightMinutes;
         longestDayOfYear = dayIndex;
       }
-
-      dayMoment = dayMoment.add(dayDuration);
     }
 
     return new Model(
@@ -58,6 +57,20 @@ class ModelFactory {
       longestDayMinutes,
       currentDayMinutes
     );
+  }
+
+  private function getSolsticeDayIndices(year as Number) as Array<Number> {
+    var days = [];
+    var juneDays = [20, 21, 22];
+    var decemberDays = [21, 22, 23];
+
+    for (var idx = 0; idx < juneDays.size(); idx++) {
+      days.add(getDayOfYear(year, 6, juneDays[idx]));
+    }
+    for (var idx2 = 0; idx2 < decemberDays.size(); idx2++) {
+      days.add(getDayOfYear(year, 12, decemberDays[idx2]));
+    }
+    return days;
   }
 
   private function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number {
