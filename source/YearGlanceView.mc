@@ -21,8 +21,16 @@ class YearGlanceView extends WatchUi.GlanceView {
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
+
+    // var margin = 2;
+    // var glanceFontHeight = dc.getFontHeight(Graphics.FONT_GLANCE);
+    // dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    // dc.drawText(margin, margin, Graphics.FONT_GLANCE, title, Graphics.TEXT_JUSTIFY_LEFT);
+    // dc.drawText(margin, dc.getHeight() - margin - glanceFontHeight, Graphics.FONT_GLANCE, status, Graphics.TEXT_JUSTIFY_LEFT);
+
+
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(0, 0, Graphics.FONT_MEDIUM, "glance view", Graphics.TEXT_JUSTIFY_LEFT);
+    dc.drawText(0, 0, Graphics.FONT_GLANCE, "glance view", Graphics.TEXT_JUSTIFY_LEFT);
 
   }
 
