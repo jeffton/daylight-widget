@@ -8,7 +8,7 @@ import Toybox.Lang;
 (:glance)
 class ModelFactory {
 
-  function buildModel() as Model {
+  static function buildModel() as Model {
     var today = Time.today();
     var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
     var year = dateInfo.year;
@@ -59,7 +59,7 @@ class ModelFactory {
     );
   }
 
-  private function getSolsticeDayIndices(year as Number) as Array<Number> {
+  private static function getSolsticeDayIndices(year as Number) as Array<Number> {
     var days = [];
     var juneDays = [20, 21, 22];
     var decemberDays = [21, 22, 23];
@@ -73,7 +73,7 @@ class ModelFactory {
     return days;
   }
 
-  private function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number {
+  private static function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number {
     if (sunrise == null && sunset == null) {
       return Gregorian.SECONDS_PER_DAY / 60;
     }
@@ -88,7 +88,7 @@ class ModelFactory {
     return Math.round(seconds / 60.0).toNumber();
   }
 
-  private function getDayOfYear(year as Number, month as Number, day as Number) as Number {
+  private static function getDayOfYear(year as Number, month as Number, day as Number) as Number {
     var monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     if (isLeapYear(year)) {
       monthLengths[1] = 29;
@@ -101,7 +101,7 @@ class ModelFactory {
     return dayOfYear;
   }
 
-  private function isLeapYear(year as Number) as Boolean {
+  private static function isLeapYear(year as Number) as Boolean {
     if (year % 400 == 0) {
       return true;
     }

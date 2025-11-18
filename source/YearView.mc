@@ -4,8 +4,12 @@ import Toybox.Lang;
 
 class YearView extends WatchUi.View {
 
+  var model as Model;
+
   function initialize() {
     View.initialize();
+
+    model = ModelFactory.buildModel();
   }
 
   // Load your resources here
@@ -35,8 +39,9 @@ class YearView extends WatchUi.View {
     var x = 60;
     var y = 119;
     var radius = 50;
+    var angle = 0; // TODO
 
-    drawNeedleGauge(dc, x, y, radius, 0);
+    drawNeedleGauge(dc, x, y, radius, angle);
   }
 
   function drawNeedleGauge(dc as Dc, x as Number, y as Number, radius as Number, angle as Numeric) {
