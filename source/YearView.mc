@@ -5,12 +5,14 @@ import Toybox.Math;
 
 class YearView extends WatchUi.View {
 
-  var model as Model;
+  var model as Model?;
+  var bitmaps as Bitmaps;
 
   function initialize() {
     View.initialize();
 
     model = ModelFactory.buildModel();
+    bitmaps = new Bitmaps();
   }
 
   // Load your resources here
@@ -74,6 +76,7 @@ class YearView extends WatchUi.View {
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon(polygonPoints);
+    dc.drawBitmap(x - radius, y - radius, bitmaps.dither.getBitmap());
   }
 
   function drawNeedleGauge(dc as Dc, x as Number, y as Number, radius as Number, angle as Numeric) {
@@ -106,6 +109,7 @@ class YearView extends WatchUi.View {
         [Math.round(p2X), Math.round(p2Y)]
     ]);
 
+    dc.fillCircle(x, y, radius / 12);
   }
 
   function drawMonthIndicators(dc as Dc, x as Number, y as Number, radius as Number) {
