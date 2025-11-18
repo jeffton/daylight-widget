@@ -22,6 +22,11 @@ class ModelFactory {
       return null;
     }
 
+    var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
+    var yesterdayInfo = Gregorian.info(yesterdayMoment, Time.FORMAT_SHORT);
+    var yesterdayDayOfYear = getDayOfYear(yesterdayInfo.year, yesterdayInfo.month, yesterdayInfo.day);
+    var previousDayMinutes = calculateDaylightMinutesForMoment(here, yesterdayMoment, yesterdayDayOfYear);
+
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
 
@@ -57,6 +62,7 @@ class ModelFactory {
     model.shortestDayMinutes = shortestDayMinutes;
     model.longestDayMinutes = longestDayMinutes;
     model.currentDayMinutes = currentDayMinutes;
+    model.dayLengthChange = formatDayLengthChange(currentDayMinutes, previousDayMinutes);
     model.monthStartDays = getMonthStartDays(year);
     model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
 
@@ -140,6 +146,22 @@ class ModelFactory {
       "day" => dayOfYear,
       "minutes" => daylightMinutes
     };
+  }
+
+  private static function formatDayLengthChange(currentMinutes as Number?, previousMinutes as Number?) as String {
+    if (currentMinutes == null || previousMinutes == null) {
+      return "";
+    }
+    var delta = currentMinutes - previousMinutes;
+    if (delta == 0) {
+      return "0 min";
+    }
+    var sign = (delta > 0) ? "+ " : "- ";
+    var magnitude = delta;
+    if (magnitude < 0) {
+      magnitude = -magnitude;
+    }
+    return sign + magnitude + " min";
   }
 
   private static function calculateDaylightMinutesForMoment(here, moment as Moment, dayOfYear as Number) as Number? {

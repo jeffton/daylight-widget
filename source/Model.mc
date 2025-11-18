@@ -9,6 +9,7 @@ class Model {
   var daysInYear as Number = 0;
   var currentDate as Number = 0;
   var currentMonth as String = "";
+  var dayLengthChange as String = "";
 
   var shortestDayMinutes as Number = 0;
   var longestDayMinutes as Number = 0;
