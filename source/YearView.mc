@@ -68,8 +68,8 @@ class YearView extends WatchUi.View {
 
     // Thicker end is opposite
     var endRad = angleRad + Math.PI; // 180 degrees opposite
-    var p1Rad = endRad - Math.PI / 6;
-    var p2Rad = endRad + Math.PI / 6;
+    var p1Rad = endRad - Math.PI / 24;
+    var p2Rad = endRad + Math.PI / 24;
 
     var p1X = x - rOpposite * Math.sin(p1Rad);
     var p1Y = y - rOpposite * Math.cos(p1Rad);
