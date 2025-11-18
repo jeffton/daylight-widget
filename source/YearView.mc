@@ -32,18 +32,21 @@ class YearView extends WatchUi.View {
   }
 
   function drawYearCircle(dc as Dc) {
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     var x = 60;
     var y = 119;
     var radius = 50;
-    var rOpposite = 30;
 
+    drawNeedleGauge(dc, x, y, radius, 0);
+  }
+
+  function drawNeedleGauge(dc as Dc, x as Number, y as Number, radius as Number, angle as Numeric) {
+    var rOpposite = radius * 0.6;
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
     dc.drawCircle(x, y, radius);
 
-
-    var angleDeg = 0;
-    var angleRad = Math.toRadians(angleDeg);
+    var angleRad = Math.toRadians(angle);
 
     // cos and sin are swapped and negated, fixes 90 degree rotation + inverted y axis
     var needleX = x - radius * Math.sin(angleRad);
@@ -59,7 +62,6 @@ class YearView extends WatchUi.View {
     var p2X = x - rOpposite * Math.sin(p2Rad);
     var p2Y = y - rOpposite * Math.cos(p2Rad);
 
-    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon([
         [Math.round(needleX), Math.round(needleY)],
         [Math.round(p1X), Math.round(p1Y)],
