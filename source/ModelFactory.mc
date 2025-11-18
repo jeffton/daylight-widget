@@ -17,15 +17,13 @@ class ModelFactory {
 
     var here = Position.getInfo().position;
 
-    var currentDayMinutes = calculateDaylightMinutesForMoment(here, today, currentDayOfYear);
+    var currentDayMinutes = calculateDaylightMinutesForMoment(here, today);
     if (currentDayMinutes == null) {
       return null;
     }
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
-    var yesterdayInfo = Gregorian.info(yesterdayMoment, Time.FORMAT_SHORT);
-    var yesterdayDayOfYear = getDayOfYear(yesterdayInfo.year, yesterdayInfo.month, yesterdayInfo.day);
-    var previousDayMinutes = calculateDaylightMinutesForMoment(here, yesterdayMoment, yesterdayDayOfYear);
+    var previousDayMinutes = calculateDaylightMinutesForMoment(here, yesterdayMoment);
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
@@ -39,7 +37,7 @@ class ModelFactory {
     for (var idx = 0; idx < solsticeDayIndices.size(); idx++) {
       var dayIndex = solsticeDayIndices[idx];
       var dayMoment = startOfYear.add(new Time.Duration((dayIndex - 1) * Gregorian.SECONDS_PER_DAY));
-      var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment, dayIndex);
+      var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment);
 
       if (shortestDayMinutes == null || daylightMinutes < shortestDayMinutes) {
         shortestDayMinutes = daylightMinutes;
@@ -141,7 +139,7 @@ class ModelFactory {
 
   private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as Lang.Dictionary {
     var dayMoment = startOfYear.add(new Time.Duration((dayOfYear - 1) * Gregorian.SECONDS_PER_DAY));
-    var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment, dayOfYear);
+    var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment);
     return {
       "day" => dayOfYear,
       "minutes" => daylightMinutes
@@ -164,7 +162,7 @@ class ModelFactory {
     return sign + magnitude + " min";
   }
 
-  private static function calculateDaylightMinutesForMoment(here, moment as Moment, dayOfYear as Number) as Number? {
+  private static function calculateDaylightMinutesForMoment(here, moment as Moment) as Number? {
     var sunrise = Weather.getSunrise(here, moment);
     var sunset = Weather.getSunset(here, moment);
     return getDaylightMinutes(sunrise, sunset);
