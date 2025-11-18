@@ -8,7 +8,7 @@ import Toybox.Lang;
 (:glance)
 class ModelFactory {
 
-  static function buildModel() as Model {
+  static function buildModel() as Model? {
     var today = Time.today();
     var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
     var year = dateInfo.year;
@@ -16,10 +16,11 @@ class ModelFactory {
     var daysInYear = isLeapYear(year) ? 366 : 365;
 
     var here = Position.getInfo().position;
-    var currentDayMinutes = getDaylightMinutes(
-      Weather.getSunrise(here, today),
-      Weather.getSunset(here, today)
-    );
+
+    var currentDayMinutes = calculateDaylightMinutesForMoment(here, today, currentDayOfYear);
+    if (currentDayMinutes == null) {
+      return null;
+    }
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
@@ -33,9 +34,7 @@ class ModelFactory {
     for (var idx = 0; idx < solsticeDayIndices.size(); idx++) {
       var dayIndex = solsticeDayIndices[idx];
       var dayMoment = startOfYear.add(new Time.Duration((dayIndex - 1) * Gregorian.SECONDS_PER_DAY));
-      var sunrise = Weather.getSunrise(here, dayMoment);
-      var sunset = Weather.getSunset(here, dayMoment);
-      var daylightMinutes = getDaylightMinutes(sunrise, sunset);
+      var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment, dayIndex);
 
       if (shortestDayMinutes == null || daylightMinutes < shortestDayMinutes) {
         shortestDayMinutes = daylightMinutes;
@@ -56,7 +55,8 @@ class ModelFactory {
       shortestDayMinutes,
       longestDayMinutes,
       currentDayMinutes,
-      getMonthStartDays(year)
+      getMonthStartDays(year),
+      getDayLengthSamples(startOfYear, here, daysInYear)
     );
   }
 
@@ -74,12 +74,9 @@ class ModelFactory {
     return days;
   }
 
-  private static function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number {
-    if (sunrise == null && sunset == null) {
-      return Gregorian.SECONDS_PER_DAY / 60;
-    }
+  private static function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number? {
     if (sunrise == null || sunset == null) {
-      return 0;
+      return null;
     }
 
     var seconds = sunset.value().toFloat() - sunrise.value().toFloat();
@@ -108,6 +105,36 @@ class ModelFactory {
       days.add(getDayOfYear(year, month, 1));
     }
     return days;
+  }
+
+  private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<Lang.Dictionary> {
+    var samples = [];
+    var dayIndex = 1;
+    while (dayIndex <= daysInYear) {
+      samples.add(buildDayLengthSample(startOfYear, here, dayIndex));
+      dayIndex += 10;
+    }
+
+    if (samples.size() == 0 || samples[samples.size() - 1]["day"] != daysInYear) {
+      samples.add(buildDayLengthSample(startOfYear, here, daysInYear));
+    }
+
+    return samples;
+  }
+
+  private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as Lang.Dictionary {
+    var dayMoment = startOfYear.add(new Time.Duration((dayOfYear - 1) * Gregorian.SECONDS_PER_DAY));
+    var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment, dayOfYear);
+    return {
+      "day" => dayOfYear,
+      "minutes" => daylightMinutes
+    };
+  }
+
+  private static function calculateDaylightMinutesForMoment(here, moment as Moment, dayOfYear as Number) as Number? {
+    var sunrise = Weather.getSunrise(here, moment);
+    var sunset = Weather.getSunset(here, moment);
+    return getDaylightMinutes(sunrise, sunset);
   }
 
   private static function isLeapYear(year as Number) as Boolean {

@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Lang;
+import Toybox.Math;
 
 class YearView extends WatchUi.View {
 
@@ -27,6 +28,10 @@ class YearView extends WatchUi.View {
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
+    if (model == null) {
+      return;
+    }
+
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
     drawYearCircle(dc);
@@ -39,8 +44,36 @@ class YearView extends WatchUi.View {
     var x = 60;
     var y = 119;
     var radius = 50;
+    drawDayLengthChart(dc, x, y, radius);
     var angle = getAngleForDay(model.currentDayOfYear);
     drawNeedleGauge(dc, x, y, radius, angle);
+  }
+
+  function drawDayLengthChart(dc as Dc, x as Number, y as Number, radius as Number) {
+    var samples = model.dayLengthSamples;
+    var maxMinutes = model.longestDayMinutes;
+
+    var polygonPoints = [];
+    for (var idx = 0; idx < samples.size(); idx++) {
+      var sample = samples[idx];
+      var dayValue = sample["day"];
+      var minuteValue = sample["minutes"];
+      var ratio = minuteValue.toFloat() / maxMinutes.toFloat();
+      if (ratio < 0) {
+        ratio = 0;
+      } else if (ratio > 1) {
+        ratio = 1;
+      }
+
+      var pointRadius = radius * ratio;
+      var angle = Math.toRadians(getAngleForDay(dayValue));
+      var pointX = x - pointRadius * Math.sin(angle);
+      var pointY = y - pointRadius * Math.cos(angle);
+      polygonPoints.add([Math.round(pointX), Math.round(pointY)]);
+    }
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.fillPolygon(polygonPoints);
   }
 
   function drawNeedleGauge(dc as Dc, x as Number, y as Number, radius as Number, angle as Numeric) {
