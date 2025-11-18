@@ -39,7 +39,16 @@ class YearView extends WatchUi.View {
     var x = 60;
     var y = 119;
     var radius = 50;
-    var angle = 0; // TODO
+    var daysInYear = model.daysInYear;
+    var dayDiff = model.currentDayOfYear - model.longestDayOfYear;
+    while (dayDiff < 0) {
+      dayDiff += daysInYear;
+    }
+    var dayFraction = dayDiff.toFloat() / daysInYear;
+    var angle = 360.0 - (dayFraction * 360.0);
+    if (angle == 360.0) {
+      angle = 0;
+    }
 
     drawNeedleGauge(dc, x, y, radius, angle);
   }
