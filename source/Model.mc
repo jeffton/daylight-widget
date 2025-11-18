@@ -12,8 +12,20 @@ class Model {
   var longestDayMinutes as Number;
   var currentDayMinutes as Number;
   
-  function initialize() {
-
+  function initialize(shortestDayOfYear as Number, 
+                      longestDayOfYear as Number, 
+                      currentDayOfYear as Number, 
+                      daysInYear as Number,
+                      shortestDayMinutes as Number,
+                      longestDayMinutes as Number,
+                      currentDayMinutes as Number) {
+    self.shortestDayOfYear = shortestDayOfYear;
+    self.longestDayOfYear = longestDayOfYear;
+    self.currentDayOfYear = currentDayOfYear;
+    self.daysInYear = daysInYear;
+    self.shortestDayMinutes = shortestDayMinutes;
+    self.longestDayMinutes = longestDayMinutes;
+    self.currentDayMinutes = currentDayMinutes;
   }
   
 }
