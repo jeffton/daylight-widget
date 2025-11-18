@@ -60,6 +60,7 @@ class ModelFactory {
     model.shortestDayMinutes = shortestDayMinutes;
     model.longestDayMinutes = longestDayMinutes;
     model.currentDayMinutes = currentDayMinutes;
+    model.currentDayLengthDisplay = formatDayLengthString(currentDayMinutes);
     model.dayLengthChange = formatDayLengthChange(currentDayMinutes, previousDayMinutes);
     model.monthStartDays = getMonthStartDays(year);
     model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
@@ -160,6 +161,20 @@ class ModelFactory {
       magnitude = -magnitude;
     }
     return sign + magnitude + " min";
+  }
+
+  private static function formatDayLengthString(minutes as Number?) as String {
+    if (minutes == null) {
+      return "";
+    }
+    var totalMinutes = minutes.toNumber();
+    var hours = Math.floor(totalMinutes / 60.0).toNumber();
+    var remaining = (totalMinutes - hours * 60).toNumber();
+    var minuteStr = remaining.toString();
+    if (remaining < 10) {
+      minuteStr = "0" + minuteStr;
+    }
+    return hours.toString() + " t " + minuteStr;
   }
 
   private static function calculateDaylightMinutesForMoment(here, moment as Moment) as Number? {
