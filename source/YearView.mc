@@ -38,7 +38,7 @@ class YearView extends WatchUi.View {
 
     drawYearCircle(dc);
     drawDate(dc);
-    // drawDayLengthText(dc);
+    drawDayLengthText(dc);
     // drawDayLengthBar(dc);
   }
 
@@ -49,10 +49,17 @@ class YearView extends WatchUi.View {
     dc.drawText(x, 26, Graphics.FONT_MEDIUM, model.currentMonth, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
+  function drawDayLengthText(dc as Dc) {
+    var x = 64;
+    var y = 2;
+    dc.drawText(x, y, Graphics.FONT_MEDIUM, model.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x, y + 22, Graphics.FONT_SMALL, model.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
+  }
+
   function drawYearCircle(dc as Dc) {
-    var x = 60;
-    var y = 119;
-    var radius = 50;
+    var x = 68;
+    var y = 115;
+    var radius = 60;
     drawDayLengthChart(dc, x, y, radius);
     drawMonthIndicators(dc, x, y, radius);
     var angle = getAngleForDay(model.currentDayOfYear);
