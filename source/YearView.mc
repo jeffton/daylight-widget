@@ -45,9 +45,8 @@ class YearView extends WatchUi.View {
   function drawDate(dc as Dc) {
     var subscreen = WatchUi.getSubscreen();
     var x = subscreen.x + subscreen.width / 2;
-    dc.drawText(x, 0, Graphics.FONT_MEDIUM, "18", Graphics.TEXT_JUSTIFY_CENTER);
-
-
+    dc.drawText(x, 4, Graphics.FONT_MEDIUM, model.currentDate, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x, 26, Graphics.FONT_MEDIUM, model.currentMonth, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   function drawYearCircle(dc as Dc) {

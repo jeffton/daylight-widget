@@ -47,17 +47,20 @@ class ModelFactory {
       }
     }
 
-    return new Model(
-      shortestDayOfYear,
-      longestDayOfYear,
-      currentDayOfYear,
-      daysInYear,
-      shortestDayMinutes,
-      longestDayMinutes,
-      currentDayMinutes,
-      getMonthStartDays(year),
-      getDayLengthSamples(startOfYear, here, daysInYear)
-    );
+    var model = new Model();
+    model.shortestDayOfYear = shortestDayOfYear;
+    model.longestDayOfYear = longestDayOfYear;
+    model.currentDayOfYear = currentDayOfYear;
+    model.daysInYear = daysInYear;
+    model.currentDate = dateInfo.day;
+    model.currentMonth = getMonthAbbreviation(dateInfo.month);
+    model.shortestDayMinutes = shortestDayMinutes;
+    model.longestDayMinutes = longestDayMinutes;
+    model.currentDayMinutes = currentDayMinutes;
+    model.monthStartDays = getMonthStartDays(year);
+    model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
+
+    return model;
   }
 
   private static function getSolsticeDayIndices(year as Number) as Array<Number> {
@@ -105,6 +108,14 @@ class ModelFactory {
       days.add(getDayOfYear(year, month, 1));
     }
     return days;
+  }
+
+  private static function getMonthAbbreviation(monthNumber as Number) as String {
+    var monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    if (monthNumber <= 0 || monthNumber > monthNames.size()) {
+      return "";
+    }
+    return monthNames[monthNumber - 1];
   }
 
   private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<Lang.Dictionary> {
