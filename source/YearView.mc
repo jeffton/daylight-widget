@@ -62,7 +62,15 @@ class YearView extends WatchUi.View {
     var width = 20;
     var height = 70;
     dc.drawRectangle(x, y, width, height);
-    var dayLengthAsHeight = height * model.currentDayMinutes.toFloat() / model.longestDayMinutes.toFloat();
+    var currentMinutes = model.currentDayMinutes;
+    var minMinutes = model.shortestDayMinutes;
+    var maxMinutes = model.longestDayMinutes;
+
+    var dayLengthAsHeight = Math.round(
+      (currentMinutes - minMinutes).toFloat() * height /
+      (maxMinutes - minMinutes).toFloat()
+    );
+
     dc.fillRectangle(x, y + height - dayLengthAsHeight, width, dayLengthAsHeight);
   }
 
