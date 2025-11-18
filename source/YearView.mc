@@ -39,17 +39,7 @@ class YearView extends WatchUi.View {
     var x = 60;
     var y = 119;
     var radius = 50;
-    var daysInYear = model.daysInYear;
-    var dayDiff = model.currentDayOfYear - model.longestDayOfYear;
-    while (dayDiff < 0) {
-      dayDiff += daysInYear;
-    }
-    var dayFraction = dayDiff.toFloat() / daysInYear;
-    var angle = 360.0 - (dayFraction * 360.0);
-    if (angle == 360.0) {
-      angle = 0;
-    }
-
+    var angle = getAngleForDay(model.currentDayOfYear);
     drawNeedleGauge(dc, x, y, radius, angle);
   }
 
@@ -59,6 +49,7 @@ class YearView extends WatchUi.View {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
     dc.drawCircle(x, y, radius);
+    drawMonthIndicators(dc, x, y, radius);
 
     var angleRad = Math.toRadians(angle);
 
@@ -82,6 +73,37 @@ class YearView extends WatchUi.View {
         [Math.round(p2X), Math.round(p2Y)]
     ]);
 
+  }
+
+  function drawMonthIndicators(dc as Dc, x as Number, y as Number, radius as Number) {
+    var innerRadius = radius - 4;
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.setPenWidth(2);
+    for (var idx = 0; idx < model.monthStartDays.size(); idx++) {
+      var angle = getAngleForDay(model.monthStartDays[idx]);
+      var angleRad = Math.toRadians(angle);
+
+      var outerX = x - radius * Math.sin(angleRad);
+      var outerY = y - radius * Math.cos(angleRad);
+      var innerX = x - innerRadius * Math.sin(angleRad);
+      var innerY = y - innerRadius * Math.cos(angleRad);
+
+      dc.drawLine(Math.round(innerX), Math.round(innerY), Math.round(outerX), Math.round(outerY));
+    }
+  }
+
+  function getAngleForDay(dayOfYear as Number) as Float {
+    var daysInYear = model.daysInYear;
+    var dayDiff = dayOfYear - model.longestDayOfYear;
+    while (dayDiff < 0) {
+      dayDiff += daysInYear;
+    }
+    var dayFraction = dayDiff.toFloat() / daysInYear;
+    var angle = 360.0 - (dayFraction * 360.0);
+    if (angle == 360.0) {
+      angle = 0.0;
+    }
+    return angle;
   }
 
 

@@ -11,6 +11,7 @@ class Model {
   var shortestDayMinutes as Number;
   var longestDayMinutes as Number;
   var currentDayMinutes as Number;
+  var monthStartDays as Array<Number>;
   
   function initialize(shortestDayOfYear as Number, 
                       longestDayOfYear as Number, 
@@ -18,7 +19,8 @@ class Model {
                       daysInYear as Number,
                       shortestDayMinutes as Number,
                       longestDayMinutes as Number,
-                      currentDayMinutes as Number) {
+                      currentDayMinutes as Number,
+                      monthStartDays as Array<Number>) {
     self.shortestDayOfYear = shortestDayOfYear;
     self.longestDayOfYear = longestDayOfYear;
     self.currentDayOfYear = currentDayOfYear;
@@ -26,6 +28,7 @@ class Model {
     self.shortestDayMinutes = shortestDayMinutes;
     self.longestDayMinutes = longestDayMinutes;
     self.currentDayMinutes = currentDayMinutes;
+    self.monthStartDays = monthStartDays;
   }
   
 }

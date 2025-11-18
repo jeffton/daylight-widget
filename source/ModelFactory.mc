@@ -55,7 +55,8 @@ class ModelFactory {
       daysInYear,
       shortestDayMinutes,
       longestDayMinutes,
-      currentDayMinutes
+      currentDayMinutes,
+      getMonthStartDays(year)
     );
   }
 
@@ -99,6 +100,14 @@ class ModelFactory {
       dayOfYear += monthLengths[idx];
     }
     return dayOfYear;
+  }
+
+  private static function getMonthStartDays(year as Number) as Array<Number> {
+    var days = [];
+    for (var month = 1; month <= 12; month++) {
+      days.add(getDayOfYear(year, month, 1));
+    }
+    return days;
   }
 
   private static function isLeapYear(year as Number) as Boolean {
