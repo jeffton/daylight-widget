@@ -37,9 +37,17 @@ class YearView extends WatchUi.View {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
     drawYearCircle(dc);
-    // drawDate(dc);
+    drawDate(dc);
     // drawDayLengthText(dc);
     // drawDayLengthBar(dc);
+  }
+
+  function drawDate(dc as Dc) {
+    var subscreen = WatchUi.getSubscreen();
+    var x = subscreen.x + subscreen.width / 2;
+    dc.drawText(x, 0, Graphics.FONT_MEDIUM, "18", Graphics.TEXT_JUSTIFY_CENTER);
+
+
   }
 
   function drawYearCircle(dc as Dc) {
@@ -47,6 +55,7 @@ class YearView extends WatchUi.View {
     var y = 119;
     var radius = 50;
     drawDayLengthChart(dc, x, y, radius);
+    drawMonthIndicators(dc, x, y, radius);
     var angle = getAngleForDay(model.currentDayOfYear);
     drawNeedleGauge(dc, x, y, radius, angle);
   }
@@ -85,8 +94,7 @@ class YearView extends WatchUi.View {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
     dc.drawCircle(x, y, radius);
-    drawMonthIndicators(dc, x, y, radius);
-
+    
     var angleRad = Math.toRadians(angle);
 
     // cos and sin are swapped and negated, fixes 90 degree rotation + inverted y axis
