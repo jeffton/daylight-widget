@@ -20,11 +20,9 @@ class ModelFactory {
       return null;
     }
     var here = positionInfo.position;
-    var latitude = here[:latitude];
-    var longitude = here[:longitude];
-    if (latitude == null || longitude == null) {
-      return null;
-    }
+    var latLon = here.toDegrees();
+    var latitude = latLon[0].toFloat();
+    var longitude = latLon[1].toFloat();
 
     var sunriseToday = Weather.getSunrise(here, today);
     var sunsetToday = Weather.getSunset(here, today);
@@ -208,7 +206,7 @@ class ModelFactory {
     return getDaylightMinutes(sunrise, sunset);
   }
 
-  private static function calculateSolarPosition(moment as Moment?, latitude as Number?, longitude as Number?) as Lang.Dictionary? {
+  private static function calculateSolarPosition(moment as Moment?, latitude as Float?, longitude as Float?) as Lang.Dictionary? {
     if (moment == null || latitude == null || longitude == null) {
       return null;
     }
@@ -264,17 +262,18 @@ class ModelFactory {
   }
 
   private static function normalizeDegrees(value as Float) as Float {
-    var normalized = value;
-    while (normalized < 0) {
-      normalized += 360.0;
+    if (value == null) {
+      return 0.0;
     }
-    while (normalized >= 360.0) {
-      normalized -= 360.0;
+    var rotations = Math.floor(value / 360.0);
+    var normalized = value - rotations * 360.0;
+    if (normalized < 0) {
+      normalized += 360.0;
     }
     return normalized;
   }
 
-  private static function getAzimuthDirection(latitude as Number?) as String {
+  private static function getAzimuthDirection(latitude as Float?) as String {
     if (latitude == null) {
       return "";
     }
