@@ -1,6 +1,6 @@
 This is a Garmin Widget built for the Instinct 2 (monochrome display, 179x179 pixels).
 
-Generally do not be overly cautious in checking input values, ie. don't make null checks for fields that aren't nullable.
+Do not make null checks for variables that aren't nullable.
 
 Build command is given below. Build after all changes.
 
