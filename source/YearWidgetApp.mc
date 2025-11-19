@@ -88,11 +88,7 @@ class YearWidgetViewLoopFactory extends WatchUi.ViewLoopFactory {
   }
 
   function getView(page as Number) as [ViewLoopFactory.Views] or [ViewLoopFactory.Views, ViewLoopFactory.Delegates] {
-    var normalized = page % NUM_VIEWS;
-    if (normalized < 0) {
-      normalized += NUM_VIEWS;
-    }
-    if (normalized == 0) {
+    if (page == 0) {
       return [new YearView(model), new YearWidgetPageDelegate()];
     }
     return [new SunView(model), new YearWidgetPageDelegate()];
