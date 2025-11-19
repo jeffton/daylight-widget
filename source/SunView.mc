@@ -28,15 +28,21 @@ class SunView extends WatchUi.View {
       return;
     }
 
-    var subscreen = WatchUi.getSubscreen();
-    drawTopText(dc, subscreen);
-    drawAzimuthGauge(dc, subscreen);
-    drawAltitudeBar(dc, subscreen);
+    var width = dc.getWidth();
+    var height = dc.getHeight();
+    var gaugeCenterX = gaugeRadius + 18;
+    var gaugeCenterY = height - gaugeRadius - 12;
+    var barWidth = 26;
+    var barX = width - barWidth - 14;
+    var barY = height - altitudeBarHeight - 16;
+
+    drawTopText(dc, gaugeCenterX);
+    drawAzimuthGauge(dc, gaugeCenterX, gaugeCenterY);
+    drawAltitudeBar(dc, barX, barY, barWidth);
   }
 
-  function drawTopText(dc as Dc, subscreen) as Void {
-    var centerX = subscreen.x + subscreen.width / 2;
-    var topY = subscreen.y + 4;
+  function drawTopText(dc as Dc, centerX as Number) as Void {
+    var topY = 6;
     var azText = "Az " + formatAngle(model.currentSunAzimuth);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.drawText(centerX, topY, Graphics.FONT_MEDIUM, azText, Graphics.TEXT_JUSTIFY_CENTER);
@@ -46,10 +52,7 @@ class SunView extends WatchUi.View {
     dc.drawText(centerX, topY + 22, Graphics.FONT_SMALL, rangeText, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
-  function drawAzimuthGauge(dc as Dc, subscreen) as Void {
-    var centerX = subscreen.x + gaugeRadius + 10;
-    var bottomMargin = 10;
-    var centerY = subscreen.y + subscreen.height - gaugeRadius - bottomMargin;
+  function drawAzimuthGauge(dc as Dc, centerX as Number, centerY as Number) as Void {
     var radius = gaugeRadius;
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -82,7 +85,7 @@ class SunView extends WatchUi.View {
     var innerY = centerY - (radius - 6) * Math.cos(rad);
     dc.drawLine(Math.round(innerX), Math.round(innerY), Math.round(outerX), Math.round(outerY));
 
-    var labelRadius = radius + 10;
+    var labelRadius = radius + 8;
     var labelX = centerX - labelRadius * Math.sin(rad);
     var labelY = centerY - labelRadius * Math.cos(rad);
     dc.drawText(Math.round(labelX), Math.round(labelY) - 4, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
@@ -107,13 +110,10 @@ class SunView extends WatchUi.View {
     dc.fillCircle(centerX, centerY, 4);
   }
 
-  function drawAltitudeBar(dc as Dc, subscreen) as Void {
-    var width = 24;
-    var x = subscreen.x + subscreen.width - width - 12;
-    var y = subscreen.y + subscreen.height - altitudeBarHeight - 12;
+  function drawAltitudeBar(dc as Dc, x as Number, y as Number, barWidth as Number) as Void {
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawRectangle(x, y, width, altitudeBarHeight);
+    dc.drawRectangle(x, y, barWidth, altitudeBarHeight);
 
     var maxAltitude = model.maxSolarAltitude;
     var currentAltitude = model.currentSolarAltitude;
@@ -130,10 +130,10 @@ class SunView extends WatchUi.View {
     var fillHeight = Math.round(altitudeBarHeight * ratio).toNumber();
     if (fillHeight > 0) {
       var fillY = y + altitudeBarHeight - fillHeight;
-      dc.fillRectangle(x + 3, fillY, width - 6, fillHeight);
+      dc.fillRectangle(x + 3, fillY, barWidth - 6, fillHeight);
     }
 
-    var centerX = x + width / 2;
+    var centerX = x + barWidth / 2;
     dc.drawText(centerX, y - 18, Graphics.FONT_SMALL, "Alt " + formatAngle(currentAltitude), Graphics.TEXT_JUSTIFY_CENTER);
     dc.drawText(centerX, y + altitudeBarHeight + 4, Graphics.FONT_TINY, "Max " + formatAngle(maxAltitude), Graphics.TEXT_JUSTIFY_CENTER);
   }
