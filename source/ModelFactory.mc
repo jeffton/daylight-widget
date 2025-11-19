@@ -170,10 +170,7 @@ class ModelFactory {
     };
   }
 
-  private static function formatDayLengthChange(currentMinutes as Number?, previousMinutes as Number?) as String {
-    if (currentMinutes == null || previousMinutes == null) {
-      return "";
-    }
+  private static function formatDayLengthChange(currentMinutes as Number, previousMinutes as Number) as String {
     var delta = currentMinutes - previousMinutes;
     if (delta == 0) {
       return "0 min";
@@ -186,10 +183,7 @@ class ModelFactory {
     return sign + magnitude + " min";
   }
 
-  private static function formatDayLengthString(minutes as Number?) as String {
-    if (minutes == null) {
-      return "";
-    }
+  private static function formatDayLengthString(minutes as Number) as String {
     var totalMinutes = minutes.toNumber();
     var hours = Math.floor(totalMinutes / 60.0).toNumber();
     var remaining = (totalMinutes - hours * 60).toNumber();
@@ -262,9 +256,6 @@ class ModelFactory {
   }
 
   private static function normalizeDegrees(value as Float) as Float {
-    if (value == null) {
-      return 0.0;
-    }
     var rotations = Math.floor(value / 360.0);
     var normalized = value - rotations * 360.0;
     if (normalized < 0) {
@@ -273,10 +264,7 @@ class ModelFactory {
     return normalized;
   }
 
-  private static function getAzimuthDirection(latitude as Float?) as String {
-    if (latitude == null) {
-      return "";
-    }
+  private static function getAzimuthDirection(latitude as Float) as String {
     return (latitude >= 0) ? "clockwise" : "counterclockwise";
   }
 
