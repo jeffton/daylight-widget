@@ -72,7 +72,7 @@ class ModelFactory {
     model.currentDayOfYear = currentDayOfYear;
     model.daysInYear = daysInYear;
     model.currentDate = dateInfo.day;
-    model.currentMonth = getMonthAbbreviation(dateInfo.month);
+    model.currentMonth = getMonthAbbreviation(today);
     model.shortestDayMinutes = shortestDayMinutes;
     model.longestDayMinutes = longestDayMinutes;
     model.currentDayMinutes = currentDayMinutes;
@@ -143,12 +143,9 @@ class ModelFactory {
     return days;
   }
 
-  private static function getMonthAbbreviation(monthNumber as Number) as String {
-    var monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-    if (monthNumber <= 0 || monthNumber > monthNames.size()) {
-      return "";
-    }
-    return monthNames[monthNumber - 1];
+  private static function getMonthAbbreviation(moment as Moment) as String {
+    var info = Gregorian.info(moment, Time.FORMAT_MEDIUM);
+    return info.month.toUpper();
   }
 
   private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<Lang.Dictionary> {
