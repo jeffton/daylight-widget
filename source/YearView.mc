@@ -75,8 +75,8 @@ class YearView extends WatchUi.View {
   }
 
   function drawYearCircle(dc as Dc) {
-    var x = 68;
-    var y = 115;
+    var x = 67;
+    var y = 110;
     var radius = 60;
     drawDayLengthChart(dc, x, y, radius);
     drawMonthIndicators(dc, x, y, radius);
