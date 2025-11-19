@@ -233,9 +233,9 @@ class ModelFactory {
     var epsilon0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60.0) / 60.0;
     var epsilon = epsilon0 + 0.00256 * Math.cos(Math.toRadians(omega));
 
-    var declination = radToDeg(Math.asin(Math.sin(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda))));
+    var declination = Math.toDegrees(Math.asin(Math.sin(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda))));
 
-    var rightAscension = radToDeg(Math.atan2(Math.cos(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda)), Math.cos(Math.toRadians(lambda))));
+    var rightAscension = Math.toDegrees(Math.atan2(Math.cos(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda)), Math.cos(Math.toRadians(lambda))));
     rightAscension = normalizeDegrees(rightAscension);
 
     var GMST = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000.0;
@@ -249,8 +249,8 @@ class ModelFactory {
     var decRad = Math.toRadians(declination);
     var haRad = Math.toRadians(hourAngle);
 
-    var altitude = radToDeg(Math.asin(Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(haRad)));
-    var azimuth = radToDeg(Math.atan2(-Math.sin(haRad) * Math.cos(decRad),
+    var altitude = Math.toDegrees(Math.asin(Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(haRad)));
+    var azimuth = Math.toDegrees(Math.atan2(-Math.sin(haRad) * Math.cos(decRad),
         Math.cos(latRad) * Math.sin(decRad) - Math.sin(latRad) * Math.cos(decRad) * Math.cos(haRad)));
     if (azimuth < 0) {
       azimuth += 360;
@@ -275,10 +275,6 @@ class ModelFactory {
       normalized -= 360.0;
     }
     return normalized;
-  }
-
-  private static function radToDeg(value as Float) as Float {
-    return value * 180.0 / Math.PI;
   }
 
   private static function getAzimuthDirection(latitude as Number?) as String {
