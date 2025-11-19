@@ -11,6 +11,12 @@ class Model {
   var currentMonth as String = "";
   var dayLengthChange as String = "";
   var currentDayLengthDisplay as String = "";
+  var minSunAzimuth as Number = 0;
+  var maxSunAzimuth as Number = 0;
+  var currentSunAzimuth as Number = 0;
+  var azimuthDirection as String = "";
+  var currentSolarAltitude as Number = 0;
+  var maxSolarAltitude as Number = 0;
 
   var shortestDayMinutes as Number = 0;
   var longestDayMinutes as Number = 0;

@@ -15,9 +15,20 @@ class ModelFactory {
     var currentDayOfYear = getDayOfYear(year, dateInfo.month, dateInfo.day);
     var daysInYear = isLeapYear(year) ? 366 : 365;
 
-    var here = Position.getInfo().position;
+    var positionInfo = Position.getInfo();
+    if (positionInfo.position == null) {
+      return null;
+    }
+    var here = positionInfo.position;
+    var latitude = here[:latitude];
+    var longitude = here[:longitude];
+    if (latitude == null || longitude == null) {
+      return null;
+    }
 
-    var currentDayMinutes = calculateDaylightMinutesForMoment(here, today);
+    var sunriseToday = Weather.getSunrise(here, today);
+    var sunsetToday = Weather.getSunset(here, today);
+    var currentDayMinutes = getDaylightMinutes(sunriseToday, sunsetToday);
     if (currentDayMinutes == null) {
       return null;
     }
@@ -50,6 +61,11 @@ class ModelFactory {
       }
     }
 
+    var solarPosition = calculateSolarPosition(today, latitude, longitude);
+    var sunrisePosition = calculateSolarPosition(sunriseToday, latitude, longitude);
+    var sunsetPosition = calculateSolarPosition(sunsetToday, latitude, longitude);
+    var azimuthDirection = getAzimuthDirection(latitude);
+
     var model = new Model();
     model.shortestDayOfYear = shortestDayOfYear;
     model.longestDayOfYear = longestDayOfYear;
@@ -62,6 +78,18 @@ class ModelFactory {
     model.currentDayMinutes = currentDayMinutes;
     model.currentDayLengthDisplay = formatDayLengthString(currentDayMinutes);
     model.dayLengthChange = formatDayLengthChange(currentDayMinutes, previousDayMinutes);
+    if (solarPosition != null) {
+      model.currentSunAzimuth = solarPosition["azimuth"];
+      model.currentSolarAltitude = solarPosition["altitude"];
+      model.maxSolarAltitude = solarPosition["maxAltitude"];
+    }
+    if (sunrisePosition != null) {
+      model.minSunAzimuth = sunrisePosition["azimuth"];
+    }
+    if (sunsetPosition != null) {
+      model.maxSunAzimuth = sunsetPosition["azimuth"];
+    }
+    model.azimuthDirection = azimuthDirection;
     model.monthStartDays = getMonthStartDays(year);
     model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
 
@@ -181,6 +209,87 @@ class ModelFactory {
     var sunrise = Weather.getSunrise(here, moment);
     var sunset = Weather.getSunset(here, moment);
     return getDaylightMinutes(sunrise, sunset);
+  }
+
+  private static function calculateSolarPosition(moment as Moment?, latitude as Number?, longitude as Number?) as Lang.Dictionary? {
+    if (moment == null || latitude == null || longitude == null) {
+      return null;
+    }
+
+    var jd = moment.value().toFloat() / 86400.0 + 2440587.5;
+    var T = (jd - 2451545.0) / 36525.0;
+
+    var L0 = normalizeDegrees(280.46646 + T * (36000.76983 + 0.0003032 * T));
+    var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+
+    var c = Math.sin(Math.toRadians(M)) * (1.914602 - T * (0.004817 + 0.000014 * T))
+      + Math.sin(Math.toRadians(2 * M)) * (0.019993 - 0.000101 * T)
+      + Math.sin(Math.toRadians(3 * M)) * 0.000289;
+    var trueLongitude = L0 + c;
+
+    var omega = 125.04 - 1934.136 * T;
+    var lambda = trueLongitude - 0.00569 - 0.00478 * Math.sin(Math.toRadians(omega));
+
+    var epsilon0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60.0) / 60.0;
+    var epsilon = epsilon0 + 0.00256 * Math.cos(Math.toRadians(omega));
+
+    var declination = radToDeg(Math.asin(Math.sin(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda))));
+
+    var rightAscension = radToDeg(Math.atan2(Math.cos(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda)), Math.cos(Math.toRadians(lambda))));
+    rightAscension = normalizeDegrees(rightAscension);
+
+    var GMST = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000.0;
+    var localSiderealTime = normalizeDegrees(GMST + longitude);
+    var hourAngle = normalizeDegrees(localSiderealTime - rightAscension);
+    if (hourAngle > 180) {
+      hourAngle -= 360;
+    }
+
+    var latRad = Math.toRadians(latitude);
+    var decRad = Math.toRadians(declination);
+    var haRad = Math.toRadians(hourAngle);
+
+    var altitude = radToDeg(Math.asin(Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(haRad)));
+    var azimuth = radToDeg(Math.atan2(-Math.sin(haRad) * Math.cos(decRad),
+        Math.cos(latRad) * Math.sin(decRad) - Math.sin(latRad) * Math.cos(decRad) * Math.cos(haRad)));
+    if (azimuth < 0) {
+      azimuth += 360;
+    }
+
+    var maxAltitude = 90.0 - absFloat(latitude - declination);
+
+    return {
+      "azimuth" => azimuth,
+      "altitude" => altitude,
+      "maxAltitude" => maxAltitude,
+      "declination" => declination
+    };
+  }
+
+  private static function normalizeDegrees(value as Float) as Float {
+    var normalized = value;
+    while (normalized < 0) {
+      normalized += 360.0;
+    }
+    while (normalized >= 360.0) {
+      normalized -= 360.0;
+    }
+    return normalized;
+  }
+
+  private static function radToDeg(value as Float) as Float {
+    return value * 180.0 / Math.PI;
+  }
+
+  private static function getAzimuthDirection(latitude as Number?) as String {
+    if (latitude == null) {
+      return "";
+    }
+    return (latitude >= 0) ? "clockwise" : "counterclockwise";
+  }
+
+  private static function absFloat(value as Float) as Float {
+    return (value < 0) ? -value : value;
   }
 
   private static function isLeapYear(year as Number) as Boolean {
