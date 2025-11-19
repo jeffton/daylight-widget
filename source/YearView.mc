@@ -8,10 +8,10 @@ class YearView extends WatchUi.View {
   var model as Model?;
   var bitmaps as Bitmaps;
 
-  function initialize() {
+  function initialize(model as Model?) {
     View.initialize();
 
-    model = ModelFactory.buildModel();
+    self.model = model;
     bitmaps = new Bitmaps();
   }
 
