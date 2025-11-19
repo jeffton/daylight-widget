@@ -10,6 +10,7 @@ class ModelFactory {
 
   static function buildModel() as Model? {
     var today = Time.today();
+    var now = Time.now();
     var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
     var year = dateInfo.year;
     var currentDayOfYear = getDayOfYear(year, dateInfo.month, dateInfo.day);
@@ -59,7 +60,7 @@ class ModelFactory {
       }
     }
 
-    var solarPosition = calculateSolarPosition(today, latitude, longitude);
+    var solarPosition = calculateSolarPosition(now, latitude, longitude);
     var sunrisePosition = calculateSolarPosition(sunriseToday, latitude, longitude);
     var sunsetPosition = calculateSolarPosition(sunsetToday, latitude, longitude);
     var azimuthDirection = getAzimuthDirection(latitude);
