@@ -14,10 +14,12 @@ class SunView extends WatchUi.View {
   var sensorEventsEnabled as Boolean = false;
   var liveSunAzimuth as Float?;
   var lastSunUpdate as Number = 0;
+  var bitmaps as Bitmaps;
 
   function initialize(model as Model?) {
     View.initialize();
     self.model = model;
+    bitmaps = new Bitmaps();
   }
 
   function onShow() as Void {
@@ -33,22 +35,23 @@ class SunView extends WatchUi.View {
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
-    var width = dc.getWidth();
-    var height = dc.getHeight();
-    var centerX = width / 2;
-    var centerY = height / 2;
-    var shorterSide = (width < height) ? width : height;
-    var radius = Math.floor(shorterSide / 2 - 16).toNumber();
+    var compassX = 67;
+    var compassY = 110;
+    var compassRadius = 60;
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    drawCompassFace(dc, centerX, centerY, radius);
+    drawCompassFace(dc, compassX, compassY, compassRadius);
 
     if (model == null) {
-      drawNoDataMessage(dc, centerX, centerY);
+      drawNoDataMessage(dc, compassX, compassY);
       return;
     }
 
-    drawSunTrack(dc, centerX, centerY, radius - 6);
+    drawDayLengthText(dc);
+    drawDayLengthBar(dc);
+    drawSunTrack(dc, compassX, compassY, compassRadius - 6);
+    drawSunAngle(dc, compassX, compassY);
+    drawYearCircle(dc);
   }
 
   private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
@@ -98,6 +101,12 @@ class SunView extends WatchUi.View {
     drawAngleMarker(dc, centerX, centerY, radius, maxAngle);
 
     drawCurrentLine(dc, centerX, centerY, radius, currentAngle);
+  }
+
+  private function drawSunAngle(dc as Dc, centerX as Number, centerY as Number) as Void {
+    var angle = Math.round(model.currentSolarAltitude).toNumber();
+    var angleText = angle.toString() + " deg";
+    dc.drawText(centerX, centerY - 8, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   private function drawNoDataMessage(dc as Dc, centerX as Number, centerY as Number) as Void {
@@ -229,5 +238,156 @@ class SunView extends WatchUi.View {
         WatchUi.requestUpdate();
       }
     }
+  }
+
+  private function drawDayLengthText(dc as Dc) {
+    var x = 64;
+    var y = 2;
+    dc.drawText(x, y, Graphics.FONT_MEDIUM, model.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x - 6, y + 22, Graphics.FONT_SMALL, model.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
+  }
+
+  private function drawDayLengthBar(dc as Dc) {
+    var x = 140;
+    var y = 80;
+    var width = 20;
+    var height = 70;
+    dc.drawRectangle(x, y, width, height);
+    var currentMinutes = durationMinutes(model.currentDayDuration);
+    var minMinutes = durationMinutes(model.shortestDayDuration);
+    var maxMinutes = durationMinutes(model.longestDayDuration);
+    var spanMinutes = maxMinutes - minMinutes;
+    if (spanMinutes <= 0) {
+      return;
+    }
+
+    var dayLengthAsHeight = Math.round(
+      (currentMinutes - minMinutes).toFloat() * height /
+      spanMinutes.toFloat()
+    );
+
+    dc.fillRectangle(x, y + height - dayLengthAsHeight, width, dayLengthAsHeight);
+  }
+
+  private function drawYearCircle(dc as Dc) {
+    var subscreen = WatchUi.getSubscreen();
+    if (subscreen == null) {
+      return;
+    }
+    var centerX = subscreen.x + subscreen.width / 2;
+    var centerY = subscreen.y + subscreen.height / 2;
+    var size = (subscreen.width < subscreen.height) ? subscreen.width : subscreen.height;
+    var radius = Math.floor(size / 2 - 4).toNumber();
+    drawDate(dc, subscreen);
+    drawDayLengthChart(dc, centerX, centerY, radius);
+    drawMonthIndicators(dc, centerX, centerY, radius);
+    var angle = getAngleForDay(model.currentDayOfYear);
+    drawNeedleGauge(dc, centerX, centerY, radius, angle);
+  }
+
+  private function drawDate(dc as Dc, subscreen as Graphics.BoundingBox) {
+    var centerX = subscreen.x + subscreen.width / 2;
+    var topY = subscreen.y + 4;
+    dc.drawText(centerX, topY, Graphics.FONT_MEDIUM, model.currentDate, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(centerX, topY + 22, Graphics.FONT_MEDIUM, model.currentMonth, Graphics.TEXT_JUSTIFY_CENTER);
+  }
+
+  private function drawDayLengthChart(dc as Dc, x as Number, y as Number, radius as Number) {
+    var samples = model.dayLengthSamples;
+    var maxMinutes = durationMinutes(model.longestDayDuration);
+    if (samples.size() == 0 || maxMinutes <= 0) {
+      return;
+    }
+
+    var polygonPoints = [];
+    for (var idx = 0; idx < samples.size(); idx++) {
+      var sample = samples[idx];
+      var dayValue = sample["day"];
+      var duration = sample["duration"] as Time.Duration;
+      var minuteValue = durationMinutes(duration);
+      var ratio = minuteValue.toFloat() / maxMinutes.toFloat();
+      if (ratio < 0) {
+        ratio = 0;
+      } else if (ratio > 1) {
+        ratio = 1;
+      }
+
+      var pointRadius = radius * ratio;
+      var angle = Math.toRadians(getAngleForDay(dayValue));
+      var pointX = x - pointRadius * Math.sin(angle);
+      var pointY = y - pointRadius * Math.cos(angle);
+      polygonPoints.add([Math.round(pointX), Math.round(pointY)]);
+    }
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.fillPolygon(polygonPoints);
+    dc.drawBitmap(x - radius, y - radius, bitmaps.dither.getBitmap());
+  }
+
+  private function drawNeedleGauge(dc as Dc, x as Number, y as Number, radius as Number, angle as Numeric) {
+    var rOpposite = radius * 0.6;
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.setPenWidth(2);
+    dc.drawCircle(x, y, radius);
+    
+    var angleRad = Math.toRadians(angle);
+
+    // cos and sin are swapped and negated, fixes 90 degree rotation + inverted y axis
+    var needleX = x - radius * Math.sin(angleRad);
+    var needleY = y - radius * Math.cos(angleRad);
+
+    // Thicker end is opposite
+    var endRad = angleRad + Math.PI; // 180 degrees opposite
+    var p1Rad = endRad - Math.PI / 24;
+    var p2Rad = endRad + Math.PI / 24;
+
+    var p1X = x - rOpposite * Math.sin(p1Rad);
+    var p1Y = y - rOpposite * Math.cos(p1Rad);
+    var p2X = x - rOpposite * Math.sin(p2Rad);
+    var p2Y = y - rOpposite * Math.cos(p2Rad);
+
+    dc.fillPolygon([
+        [Math.round(needleX), Math.round(needleY)],
+        [Math.round(p1X), Math.round(p1Y)],
+        [Math.round(p2X), Math.round(p2Y)]
+    ]);
+
+    dc.fillCircle(x, y, radius / 12);
+  }
+
+  private function drawMonthIndicators(dc as Dc, x as Number, y as Number, radius as Number) {
+    var innerRadius = radius - 4;
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    dc.setPenWidth(2);
+    for (var idx = 0; idx < model.monthStartDays.size(); idx++) {
+      var angle = getAngleForDay(model.monthStartDays[idx]);
+      var angleRad = Math.toRadians(angle);
+
+      var outerX = x - radius * Math.sin(angleRad);
+      var outerY = y - radius * Math.cos(angleRad);
+      var innerX = x - innerRadius * Math.sin(angleRad);
+      var innerY = y - innerRadius * Math.cos(angleRad);
+
+      dc.drawLine(Math.round(innerX), Math.round(innerY), Math.round(outerX), Math.round(outerY));
+    }
+  }
+
+  private function getAngleForDay(dayOfYear as Number) as Float {
+    var daysInYear = model.daysInYear;
+    var dayDiff = dayOfYear - model.longestDayOfYear;
+    while (dayDiff < 0) {
+      dayDiff += daysInYear;
+    }
+    var dayFraction = dayDiff.toFloat() / daysInYear;
+    var angle = 360.0 - (dayFraction * 360.0);
+    if (angle == 360.0) {
+      angle = 0.0;
+    }
+    return angle;
+  }
+
+  private function durationMinutes(duration as Time.Duration) as Float {
+    return duration.value().toFloat() / 60.0;
   }
 }
