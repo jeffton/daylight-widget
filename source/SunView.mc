@@ -190,10 +190,6 @@ class SunView extends WatchUi.View {
       return;
     }
     var latLon = positionInfo.position.toDegrees();
-    if (latLon == null || latLon.size() < 2) {
-      return;
-    }
-
     var latitude = latLon[0].toFloat();
     var longitude = latLon[1].toFloat();
     var solarPosition = ModelFactory.calculateSolarPosition(now, latitude, longitude);
