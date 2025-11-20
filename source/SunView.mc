@@ -250,6 +250,7 @@ class SunView extends WatchUi.View {
     var y = 80;
     var width = 20;
     var height = 70;
+    dc.setPenWidth(2);
     dc.drawRectangle(x, y, width, height);
     var currentMinutes = durationMinutes(model.currentDayDuration);
     var minMinutes = durationMinutes(model.shortestDayDuration);
