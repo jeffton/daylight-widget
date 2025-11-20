@@ -97,7 +97,12 @@ class SunView extends WatchUi.View {
     if (sweep > 0) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.setPenWidth(10);
-      drawArcSegment(dc, centerX, centerY, radius, minAngle, sweep, isClockwise);
+      var endAngle = isClockwise ? normalizeAngle(minAngle - sweep) : normalizeAngle(minAngle + sweep);
+      // drawArc uses 0 deg at 3 o'clock and increases counterclockwise; convert from our 0-deg-at-top clockwise system
+      var startArcAngle = normalizeAngle(90 - minAngle);
+      var endArcAngle = normalizeAngle(90 - endAngle);
+      var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
+      dc.drawArc(centerX, centerY, radius, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, bitmaps.ditherLarge.getBitmap());
     }
 
@@ -126,22 +131,6 @@ class SunView extends WatchUi.View {
   private function drawAngleMarker(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Void {
     var markerPoint = getPointAtAngle(centerX, centerY, radius, angle);
     dc.fillCircle(markerPoint[0], markerPoint[1], 3);
-  }
-
-  private function drawArcSegment(dc as Dc, centerX as Number, centerY as Number, radius as Number, startAngle as Float or Number, sweep as Float or Number, clockwise as Boolean) as Void {
-    var step = 4;
-    var traveled = 0.0;
-    var currentAngle = startAngle;
-    while (traveled < sweep) {
-      var remaining = sweep - traveled;
-      var nextStep = (step < remaining) ? step : remaining;
-      var nextAngle = clockwise ? currentAngle - nextStep : currentAngle + nextStep;
-      var startPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
-      var nextPoint = getPointAtAngle(centerX, centerY, radius, nextAngle);
-      dc.drawLine(startPoint[0], startPoint[1], nextPoint[0], nextPoint[1]);
-      traveled += nextStep;
-      currentAngle = nextAngle;
-    }
   }
 
   private function relativeAngle(angle as Float or Number) as Float {
