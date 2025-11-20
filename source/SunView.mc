@@ -197,7 +197,9 @@ class SunView extends WatchUi.View {
     var latitude = latLon[0].toFloat();
     var longitude = latLon[1].toFloat();
     var solarPosition = ModelFactory.calculateSolarPosition(now, latitude, longitude);
-    liveSunAzimuth = solarPosition["azimuth"].toFloat();
+    var declination = solarPosition["declination"].toFloat();
+    var hourAngle = solarPosition["hourAngle"].toFloat();
+    liveSunAzimuth = ModelFactory.calculateSunAzimuth(latitude, declination, hourAngle).toFloat();
     lastSunUpdate = nowSeconds;
   }
 
