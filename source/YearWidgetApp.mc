@@ -24,11 +24,9 @@ class YearWidgetApp extends Application.AppBase {
   function getInitialView() as [Views] or [Views, InputDelegates] {
     ensureModel();
 
-    if (WatchUi has :ViewLoop) {
-      ensureViewLoop();
-      if (viewLoop != null && viewLoopDelegate != null) {
-        return [viewLoop, viewLoopDelegate];
-      }
+    ensureViewLoop();
+    if (viewLoop != null && viewLoopDelegate != null) {
+      return [viewLoop, viewLoopDelegate];
     }
 
     return [new YearView(model)];
