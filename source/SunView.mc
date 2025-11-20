@@ -75,10 +75,6 @@ class SunView extends WatchUi.View {
       var label = getCardinalLabel(angle);
       dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
-
-    dc.setPenWidth(1);
-    var northIndicatorStart = getPointAtAngle(centerX, centerY, radius - 24, 0);
-    dc.drawLine(centerX, centerY - radius - 4, northIndicatorStart[0], northIndicatorStart[1]);
   }
 
   private function drawSunTrack(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
