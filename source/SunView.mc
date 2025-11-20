@@ -3,6 +3,8 @@ import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Sensor;
+import Toybox.Position;
+import Toybox.Time;
 
 class SunView extends WatchUi.View {
 
@@ -10,6 +12,8 @@ class SunView extends WatchUi.View {
   var compassHeading as Float = 0.0f;
   var hasHeading as Boolean = false;
   var sensorEventsEnabled as Boolean = false;
+  var liveSunAzimuth as Float?;
+  var lastSunUpdate as Number = 0;
 
   function initialize(model as Model?) {
     View.initialize();
@@ -75,9 +79,14 @@ class SunView extends WatchUi.View {
 
   private function drawSunTrack(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
     var isClockwise = (model.azimuthDirection == "clockwise");
+    ensureLiveSunAzimuth();
+    var activeAzimuth = model.currentSunAzimuth;
+    if (liveSunAzimuth != null) {
+      activeAzimuth = liveSunAzimuth;
+    }
     var minAngle = relativeAngle(model.minSunAzimuth);
     var maxAngle = relativeAngle(model.maxSunAzimuth);
-    var currentAngle = relativeAngle(model.currentSunAzimuth);
+    var currentAngle = relativeAngle(activeAzimuth);
     var sweep = computeSweep(minAngle, maxAngle, isClockwise);
 
     if (sweep > 0) {
@@ -169,9 +178,31 @@ class SunView extends WatchUi.View {
     return "W";
   }
 
-  private function formatAngle(value as Float or Number) as String {
-    var rounded = Math.round(value).toNumber();
-    return rounded.toString() + " deg";
+  private function ensureLiveSunAzimuth() as Void {
+    var now = Time.now();
+    var nowSeconds = now.value();
+    if (liveSunAzimuth != null && nowSeconds - lastSunUpdate < 60) {
+      return;
+    }
+
+    var positionInfo = Position.getInfo();
+    if (positionInfo == null || positionInfo.position == null) {
+      return;
+    }
+    var latLon = positionInfo.position.toDegrees();
+    if (latLon == null || latLon.size() < 2) {
+      return;
+    }
+
+    var latitude = latLon[0].toFloat();
+    var longitude = latLon[1].toFloat();
+    var solarPosition = ModelFactory.calculateSolarPosition(now, latitude, longitude);
+    if (solarPosition == null) {
+      return;
+    }
+
+    liveSunAzimuth = solarPosition["azimuth"].toFloat();
+    lastSunUpdate = nowSeconds;
   }
 
   private function startCompassUpdates() as Void {

@@ -227,7 +227,7 @@ class ModelFactory {
   private static function secondsToRoundedMinutes(seconds as Float) as Number {
     return Math.round(seconds / 60.0).toNumber();
   }
-  private static function calculateSolarPosition(moment as Moment?, latitude as Float?, longitude as Float?) as Lang.Dictionary? {
+  static function calculateSolarPosition(moment as Moment?, latitude as Float?, longitude as Float?) as Lang.Dictionary? {
     if (moment == null || latitude == null || longitude == null) {
       return null;
     }
