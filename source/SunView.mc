@@ -97,10 +97,8 @@ class SunView extends WatchUi.View {
       drawArcSegment(dc, centerX, centerY, radius, minAngle, sweep, isClockwise);
     }
 
-    drawAngleMarker(dc, centerX, centerY, radius, minAngle);
-    drawAngleMarker(dc, centerX, centerY, radius, maxAngle);
-
-    drawCurrentLine(dc, centerX, centerY, radius, currentAngle);
+    var sunPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
+    dc.fillCircle(sunPoint[0], sunPoint[1], 6);
   }
 
   private function drawSunAngle(dc as Dc, centerX as Number, centerY as Number) as Void {
@@ -277,7 +275,7 @@ class SunView extends WatchUi.View {
     var centerX = subscreen.x + subscreen.width / 2;
     var centerY = subscreen.y + subscreen.height / 2;
     var size = (subscreen.width < subscreen.height) ? subscreen.width : subscreen.height;
-    var radius = Math.floor(size / 2 - 4).toNumber();
+    var radius = Math.floor(size / 2).toNumber();
     drawDayLengthChart(dc, centerX, centerY, radius);
     drawMonthIndicators(dc, centerX, centerY, radius);
     var angle = getAngleForDay(model.currentDayOfYear);
