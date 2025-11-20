@@ -62,8 +62,7 @@ class ModelFactory {
     }
 
     var solarPosition = calculateSolarPosition(now, latitude, longitude);
-    var sunrisePosition = calculateSolarPosition(sunriseToday, latitude, longitude);
-    var sunsetPosition = calculateSolarPosition(sunsetToday, latitude, longitude);
+    var sunTrack = calculateSunriseSunsetAzimuth(latitude, solarPosition["declination"]);
     var azimuthDirection = getAzimuthDirection(latitude);
 
     var model = new Model();
@@ -81,8 +80,8 @@ class ModelFactory {
     model.currentSunAzimuth = solarPosition["azimuth"];
     model.currentSolarAltitude = solarPosition["altitude"];
     model.maxSolarAltitude = solarPosition["maxAltitude"];
-    model.minSunAzimuth = sunrisePosition["azimuth"];
-    model.maxSunAzimuth = sunsetPosition["azimuth"];
+    model.minSunAzimuth = sunTrack["sunrise"];
+    model.maxSunAzimuth = sunTrack["sunset"];
     model.azimuthDirection = azimuthDirection;
     model.monthStartDays = getMonthStartDays(year);
     model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
@@ -283,6 +282,40 @@ class ModelFactory {
 
   private static function getAzimuthDirection(latitude as Float) as String {
     return (latitude >= 0) ? "clockwise" : "counterclockwise";
+  }
+
+  private static function calculateSunriseSunsetAzimuth(latitude as Float, declination as Float) as Lang.Dictionary {
+    var latRad = Math.toRadians(latitude);
+    var decRad = Math.toRadians(declination);
+    var zenithRad = Math.toRadians(90.833);
+    var cosH0 = (Math.cos(zenithRad) - Math.sin(latRad) * Math.sin(decRad)) / (Math.cos(latRad) * Math.cos(decRad));
+
+    if (cosH0 > 1 || cosH0 < -1) {
+      var az = hourAngleToAzimuth(0.0, latRad, decRad);
+      return {
+        "sunrise" => az,
+        "sunset" => az
+      };
+    }
+
+    var hourAngle = Math.acos(cosH0);
+    var sunriseAz = hourAngleToAzimuth(-hourAngle, latRad, decRad);
+    var sunsetAz = hourAngleToAzimuth(hourAngle, latRad, decRad);
+
+    return {
+      "sunrise" => sunriseAz,
+      "sunset" => sunsetAz
+    };
+  }
+
+  private static function hourAngleToAzimuth(hourAngleRad as Float, latRad as Float, decRad as Float) as Float {
+    var numerator = -Math.sin(hourAngleRad) * Math.cos(decRad);
+    var denominator = Math.cos(latRad) * Math.sin(decRad) - Math.sin(latRad) * Math.cos(decRad) * Math.cos(hourAngleRad);
+    var azimuth = Math.toDegrees(Math.atan2(numerator, denominator));
+    if (azimuth < 0) {
+      azimuth += 360;
+    }
+    return azimuth;
   }
 
   private static function absFloat(value as Float) as Float {
