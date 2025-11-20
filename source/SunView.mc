@@ -2,16 +2,17 @@ import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Sensor;
+import Toybox.Activity;
 import Toybox.Position;
 import Toybox.Time;
+import Toybox.Timer;
 
 class SunView extends WatchUi.View {
 
   var model as Model?;
   var compassHeading as Float = 0.0f;
   var hasHeading as Boolean = false;
-  var sensorEventsEnabled as Boolean = false;
+  var headingTimer as Timer.Timer?;
   var liveSunAzimuth as Float?;
   var lastSunUpdate as Number = 0;
   var bitmaps as Bitmaps;
@@ -24,12 +25,12 @@ class SunView extends WatchUi.View {
 
   function onShow() as Void {
     View.onShow();
-    startCompassUpdates();
+    startHeadingUpdates();
   }
 
   function onHide() as Void {
     View.onHide();
-    stopCompassUpdates();
+    stopHeadingUpdates();
   }
 
   function onUpdate(dc as Dc) as Void {
@@ -178,35 +179,41 @@ class SunView extends WatchUi.View {
     lastSunUpdate = nowSeconds;
   }
 
-  private function startCompassUpdates() as Void {
-    if (sensorEventsEnabled) {
+  private function startHeadingUpdates() as Void {
+    if (headingTimer != null) {
       return;
     }
-    Sensor.enableSensorEvents(method(:onSensorInfo));
-    sensorEventsEnabled = true;
+    headingTimer = new Timer.Timer();
+    headingTimer.start(method(:pollHeading), 1000, true);
   }
 
-  private function stopCompassUpdates() as Void {
-    if (!sensorEventsEnabled) {
+  private function stopHeadingUpdates() as Void {
+    if (headingTimer == null) {
       return;
     }
-    Sensor.enableSensorEvents(null);
-    sensorEventsEnabled = false;
+    headingTimer.stop();
+    headingTimer = null;
   }
 
-  function onSensorInfo(info as Sensor.Info) as Void {
-    if (info.heading != null) {
-      var headingDegrees = Math.toDegrees(info.heading);
-      headingDegrees = normalizeAngle(headingDegrees);
-      var delta = headingDegrees - compassHeading;
-      if (delta < 0) {
-        delta = -delta;
-      }
-      if (!hasHeading || delta >= 0.5) {
-        compassHeading = headingDegrees.toFloat();
-        hasHeading = true;
-        WatchUi.requestUpdate();
-      }
+  function pollHeading() as Void {
+    var info = Activity.getActivityInfo();
+    if (info == null) {
+      return;
+    }
+    var currentHeading = info.currentHeading;
+    if (currentHeading == null) {
+      return;
+    }
+    var headingDegrees = Math.toDegrees(currentHeading);
+    headingDegrees = normalizeAngle(headingDegrees);
+    var delta = headingDegrees - compassHeading;
+    if (delta < 0) {
+      delta = -delta;
+    }
+    if (!hasHeading || delta >= 0.5) {
+      compassHeading = headingDegrees.toFloat();
+      hasHeading = true;
+      WatchUi.requestUpdate();
     }
   }
 
