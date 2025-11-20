@@ -278,18 +278,10 @@ class SunView extends WatchUi.View {
     var centerY = subscreen.y + subscreen.height / 2;
     var size = (subscreen.width < subscreen.height) ? subscreen.width : subscreen.height;
     var radius = Math.floor(size / 2 - 4).toNumber();
-    drawDate(dc, subscreen);
     drawDayLengthChart(dc, centerX, centerY, radius);
     drawMonthIndicators(dc, centerX, centerY, radius);
     var angle = getAngleForDay(model.currentDayOfYear);
     drawNeedleGauge(dc, centerX, centerY, radius, angle);
-  }
-
-  private function drawDate(dc as Dc, subscreen as Graphics.BoundingBox) {
-    var centerX = subscreen.x + subscreen.width / 2;
-    var topY = subscreen.y + 4;
-    dc.drawText(centerX, topY, Graphics.FONT_MEDIUM, model.currentDate, Graphics.TEXT_JUSTIFY_CENTER);
-    dc.drawText(centerX, topY + 22, Graphics.FONT_MEDIUM, model.currentMonth, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   private function drawDayLengthChart(dc as Dc, x as Number, y as Number, radius as Number) {
@@ -329,8 +321,6 @@ class SunView extends WatchUi.View {
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
-    dc.drawCircle(x, y, radius);
-    
     var angleRad = Math.toRadians(angle);
 
     // cos and sin are swapped and negated, fixes 90 degree rotation + inverted y axis
