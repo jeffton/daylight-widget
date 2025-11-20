@@ -2,144 +2,228 @@ import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.Sensor;
 
 class SunView extends WatchUi.View {
 
   var model as Model?;
-  var gaugeRadius as Number = 60;
-  var altitudeBarHeight as Number = 110;
+  var compassHeading as Float = 0.0f;
+  var hasHeading as Boolean = false;
+  var sensorEventsEnabled as Boolean = false;
 
   function initialize(model as Model?) {
     View.initialize();
-
     self.model = model;
   }
 
-  // Called when this View is brought to the foreground. Restore
-  // the state of this View and prepare it to be shown. This includes
-  // loading resources into memory.
   function onShow() as Void {
+    View.onShow();
+    startCompassUpdates();
+  }
+
+  function onHide() as Void {
+    View.onHide();
+    stopCompassUpdates();
   }
 
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
+    var width = dc.getWidth();
+    var height = dc.getHeight();
+    var centerX = width / 2;
+    var centerY = height / 2;
+    var shorterSide = (width < height) ? width : height;
+    var radius = Math.floor(shorterSide / 2 - 16).toNumber();
+
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    drawHeadingBanner(dc, centerX);
+    drawCompassFace(dc, centerX, centerY, radius);
+
     if (model == null) {
+      drawNoDataMessage(dc, centerX, centerY);
       return;
     }
 
-    var width = dc.getWidth();
-    var height = dc.getHeight();
-    var gaugeCenterX = gaugeRadius + 18;
-    var gaugeCenterY = height - gaugeRadius - 12;
-    var barWidth = 26;
-    var barX = width - barWidth - 14;
-    var barY = height - altitudeBarHeight - 16;
-
-    drawTopText(dc, gaugeCenterX);
-    drawAzimuthGauge(dc, gaugeCenterX, gaugeCenterY);
-    drawAltitudeBar(dc, barX, barY, barWidth);
+    drawSunTrack(dc, centerX, centerY, radius - 6);
   }
 
-  function drawTopText(dc as Dc, centerX as Number) as Void {
-    var topY = 6;
-    var azText = "Az " + formatAngle(model.currentSunAzimuth);
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(centerX, topY, Graphics.FONT_MEDIUM, azText, Graphics.TEXT_JUSTIFY_CENTER);
-
-    var direction = (model.azimuthDirection == "counterclockwise") ? "CCW" : "CW";
-    var rangeText = formatAngle(model.minSunAzimuth) + " - " + formatAngle(model.maxSunAzimuth) + " " + direction;
-    dc.drawText(centerX, topY + 22, Graphics.FONT_SMALL, rangeText, Graphics.TEXT_JUSTIFY_CENTER);
+  private function drawHeadingBanner(dc as Dc, centerX as Number) as Void {
+    var headingText = hasHeading ? "Heading " + formatAngle(compassHeading) : "Heading --";
+    dc.drawText(centerX, 8, Graphics.FONT_MEDIUM, headingText, Graphics.TEXT_JUSTIFY_CENTER);
+    if (!hasHeading) {
+      dc.drawText(centerX, 26, Graphics.FONT_TINY, "Rotate wrist to activate compass", Graphics.TEXT_JUSTIFY_CENTER);
+    }
   }
 
-  function drawAzimuthGauge(dc as Dc, centerX as Number, centerY as Number) as Void {
-    var radius = gaugeRadius;
-
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+  private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
     dc.setPenWidth(2);
     dc.drawCircle(centerX, centerY, radius);
 
-    var cardinalAngles = [0, 90, 180, 270];
-    var cardinalLabels = ["N", "E", "S", "W"];
-    for (var idx = 0; idx < cardinalAngles.size(); idx++) {
-      drawCardinalTick(
-        dc,
-        centerX,
-        centerY,
-        radius,
-        cardinalAngles[idx],
-        cardinalLabels[idx]
-      );
+    var tickStep = 30;
+    for (var angle = 0; angle < 360; angle += tickStep) {
+      var displayAngle = relativeAngle(angle);
+      var longTick = (angle % 90 == 0);
+      var outerPoint = getPointAtAngle(centerX, centerY, radius, displayAngle);
+      var innerRadius = longTick ? radius - 14 : radius - 8;
+      var innerPoint = getPointAtAngle(centerX, centerY, innerRadius, displayAngle);
+      dc.setPenWidth(longTick ? 2 : 1);
+      dc.drawLine(innerPoint[0], innerPoint[1], outerPoint[0], outerPoint[1]);
+
+      if (longTick) {
+        var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
+        var label = getCardinalLabel(angle);
+        dc.drawText(labelPoint[0], labelPoint[1] - 6, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+      }
     }
 
-    drawAzimuthMarker(dc, centerX, centerY, radius, model.minSunAzimuth);
-    drawAzimuthMarker(dc, centerX, centerY, radius, model.maxSunAzimuth);
-    drawAzimuthNeedle(dc, centerX, centerY, radius, model.currentSunAzimuth);
+    dc.setPenWidth(1);
+    var northIndicatorStart = getPointAtAngle(centerX, centerY, radius - 24, 0);
+    dc.drawLine(centerX, centerY - radius - 4, northIndicatorStart[0], northIndicatorStart[1]);
   }
 
-  function drawCardinalTick(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Number, label as String) as Void {
-    var rad = Math.toRadians(angle);
-    var outerX = centerX - radius * Math.sin(rad);
-    var outerY = centerY - radius * Math.cos(rad);
-    var innerX = centerX - (radius - 6) * Math.sin(rad);
-    var innerY = centerY - (radius - 6) * Math.cos(rad);
-    dc.drawLine(Math.round(innerX), Math.round(innerY), Math.round(outerX), Math.round(outerY));
+  private function drawSunTrack(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
+    var isClockwise = (model.azimuthDirection == "clockwise");
+    var minAngle = relativeAngle(model.minSunAzimuth);
+    var maxAngle = relativeAngle(model.maxSunAzimuth);
+    var currentAngle = relativeAngle(model.currentSunAzimuth);
+    var sweep = computeSweep(minAngle, maxAngle, isClockwise);
 
-    var labelRadius = radius + 8;
-    var labelX = centerX - labelRadius * Math.sin(rad);
-    var labelY = centerY - labelRadius * Math.cos(rad);
-    dc.drawText(Math.round(labelX), Math.round(labelY) - 4, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+    if (sweep > 0) {
+      dc.setPenWidth(2);
+      drawArcSegment(dc, centerX, centerY, radius, minAngle, sweep, isClockwise);
+    }
+
+    drawAngleMarker(dc, centerX, centerY, radius, minAngle);
+    drawAngleMarker(dc, centerX, centerY, radius, maxAngle);
+
+    drawAngleLabel(dc, centerX, centerY, radius - 12, minAngle, "Min " + formatAngle(model.minSunAzimuth));
+    drawAngleLabel(dc, centerX, centerY, radius - 12, maxAngle, "Max " + formatAngle(model.maxSunAzimuth));
+
+    drawCurrentLine(dc, centerX, centerY, radius, currentAngle);
+    drawAngleLabel(dc, centerX, centerY, radius - 24, currentAngle, "Now " + formatAngle(model.currentSunAzimuth));
+
+    var directionText = isClockwise ? "Path CW" : "Path CCW";
+    dc.drawText(centerX, centerY + radius + 12, Graphics.FONT_TINY, directionText, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
-  function drawAzimuthMarker(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Number) as Void {
-    var rad = Math.toRadians(angle);
-    var markerRadius = radius + 2;
-    var markerX = centerX - markerRadius * Math.sin(rad);
-    var markerY = centerY - markerRadius * Math.cos(rad);
-    dc.fillCircle(Math.round(markerX), Math.round(markerY), 3);
+  private function drawNoDataMessage(dc as Dc, centerX as Number, centerY as Number) as Void {
+    dc.drawText(centerX, centerY, Graphics.FONT_SMALL, "Need GPS for sun data", Graphics.TEXT_JUSTIFY_CENTER);
   }
 
-  function drawAzimuthNeedle(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Number) as Void {
-    var angleRad = Math.toRadians(angle);
-    var tipX = centerX - radius * Math.sin(angleRad);
-    var tipY = centerY - radius * Math.cos(angleRad);
-    var tailX = centerX + 12 * Math.sin(angleRad);
-    var tailY = centerY + 12 * Math.cos(angleRad);
-
-    dc.drawLine(Math.round(tailX), Math.round(tailY), Math.round(tipX), Math.round(tipY));
+  private function drawCurrentLine(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Void {
+    dc.setPenWidth(3);
+    var tipPoint = getPointAtAngle(centerX, centerY, radius, angle);
+    dc.drawLine(centerX, centerY, tipPoint[0], tipPoint[1]);
     dc.fillCircle(centerX, centerY, 4);
   }
 
-  function drawAltitudeBar(dc as Dc, x as Number, y as Number, barWidth as Number) as Void {
-
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    dc.drawRectangle(x, y, barWidth, altitudeBarHeight);
-
-    var maxAltitude = model.maxSolarAltitude;
-    var currentAltitude = model.currentSolarAltitude;
-    var ratio = 0.0;
-    if (maxAltitude > 0) {
-      ratio = currentAltitude / maxAltitude;
-    }
-    if (ratio < 0) {
-      ratio = 0;
-    } else if (ratio > 1) {
-      ratio = 1;
-    }
-
-    var fillHeight = Math.round(altitudeBarHeight * ratio).toNumber();
-    if (fillHeight > 0) {
-      var fillY = y + altitudeBarHeight - fillHeight;
-      dc.fillRectangle(x + 3, fillY, barWidth - 6, fillHeight);
-    }
-
-    var centerX = x + barWidth / 2;
-    dc.drawText(centerX, y - 18, Graphics.FONT_SMALL, "Alt " + formatAngle(currentAltitude), Graphics.TEXT_JUSTIFY_CENTER);
-    dc.drawText(centerX, y + altitudeBarHeight + 4, Graphics.FONT_TINY, "Max " + formatAngle(maxAltitude), Graphics.TEXT_JUSTIFY_CENTER);
+  private function drawAngleMarker(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Void {
+    var markerPoint = getPointAtAngle(centerX, centerY, radius, angle);
+    dc.fillCircle(markerPoint[0], markerPoint[1], 3);
   }
 
-  function formatAngle(value as Number) as String {
+  private function drawAngleLabel(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number, text as String) as Void {
+    var labelPoint = getPointAtAngle(centerX, centerY, radius, angle);
+    dc.drawText(labelPoint[0], labelPoint[1] - 6, Graphics.FONT_TINY, text, Graphics.TEXT_JUSTIFY_CENTER);
+  }
+
+  private function drawArcSegment(dc as Dc, centerX as Number, centerY as Number, radius as Number, startAngle as Float or Number, sweep as Float or Number, clockwise as Boolean) as Void {
+    var step = 4;
+    var traveled = 0.0;
+    var currentAngle = startAngle;
+    while (traveled < sweep) {
+      var remaining = sweep - traveled;
+      var nextStep = (step < remaining) ? step : remaining;
+      var nextAngle = clockwise ? currentAngle - nextStep : currentAngle + nextStep;
+      var startPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
+      var nextPoint = getPointAtAngle(centerX, centerY, radius, nextAngle);
+      dc.drawLine(startPoint[0], startPoint[1], nextPoint[0], nextPoint[1]);
+      traveled += nextStep;
+      currentAngle = nextAngle;
+    }
+  }
+
+  private function relativeAngle(angle as Float or Number) as Float {
+    return normalizeAngle(angle - compassHeading);
+  }
+
+  private function normalizeAngle(angle as Float or Number) as Float {
+    var normalized = angle - 360.0 * Math.floor(angle / 360.0);
+    if (normalized < 0) {
+      normalized += 360;
+    }
+    return normalized.toFloat();
+  }
+
+  private function computeSweep(startAngle as Float or Number, endAngle as Float or Number, clockwise as Boolean) as Float {
+    if (clockwise) {
+      var diff = startAngle - endAngle;
+      if (diff < 0) {
+        diff += 360;
+      }
+      return diff.toFloat();
+    }
+
+    var ccwDiff = endAngle - startAngle;
+    if (ccwDiff < 0) {
+      ccwDiff += 360;
+    }
+    return ccwDiff.toFloat();
+  }
+
+  private function getPointAtAngle(centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Array<Number> {
+    var radians = Math.toRadians(angle);
+    var x = centerX + radius * Math.sin(radians);
+    var y = centerY - radius * Math.cos(radians);
+    return [Math.round(x).toNumber(), Math.round(y).toNumber()];
+  }
+
+  private function getCardinalLabel(angle as Number) as String {
+    if (angle == 0) {
+      return "N";
+    } else if (angle == 90) {
+      return "E";
+    } else if (angle == 180) {
+      return "S";
+    }
+    return "W";
+  }
+
+  private function formatAngle(value as Float or Number) as String {
     var rounded = Math.round(value).toNumber();
     return rounded.toString() + " deg";
+  }
+
+  private function startCompassUpdates() as Void {
+    if (sensorEventsEnabled || !(Sensor has :enableSensorEvents)) {
+      return;
+    }
+    Sensor.enableSensorEvents(method(:onSensorInfo));
+    sensorEventsEnabled = true;
+  }
+
+  private function stopCompassUpdates() as Void {
+    if (!sensorEventsEnabled || !(Sensor has :enableSensorEvents)) {
+      return;
+    }
+    Sensor.enableSensorEvents(null);
+    sensorEventsEnabled = false;
+  }
+
+  function onSensorInfo(info as Sensor.Info) as Void {
+    if (info.heading != null) {
+      var headingDegrees = Math.toDegrees(info.heading);
+      headingDegrees = normalizeAngle(headingDegrees);
+      var delta = headingDegrees - compassHeading;
+      if (delta < 0) {
+        delta = -delta;
+      }
+      if (!hasHeading || delta >= 0.5) {
+        compassHeading = headingDegrees.toFloat();
+        hasHeading = true;
+        WatchUi.requestUpdate();
+      }
+    }
   }
 }
