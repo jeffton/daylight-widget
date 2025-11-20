@@ -78,17 +78,11 @@ class ModelFactory {
     model.currentDayMinutes = currentDayMinutes;
     model.currentDayLengthDisplay = formatDayLengthString(currentDayMinutes);
     model.dayLengthChange = formatDayLengthChange(currentDaySeconds, previousDaySeconds);
-    if (solarPosition != null) {
-      model.currentSunAzimuth = solarPosition["azimuth"];
-      model.currentSolarAltitude = solarPosition["altitude"];
-      model.maxSolarAltitude = solarPosition["maxAltitude"];
-    }
-    if (sunrisePosition != null) {
-      model.minSunAzimuth = sunrisePosition["azimuth"];
-    }
-    if (sunsetPosition != null) {
-      model.maxSunAzimuth = sunsetPosition["azimuth"];
-    }
+    model.currentSunAzimuth = solarPosition["azimuth"];
+    model.currentSolarAltitude = solarPosition["altitude"];
+    model.maxSolarAltitude = solarPosition["maxAltitude"];
+    model.minSunAzimuth = sunrisePosition["azimuth"];
+    model.maxSunAzimuth = sunsetPosition["azimuth"];
     model.azimuthDirection = azimuthDirection;
     model.monthStartDays = getMonthStartDays(year);
     model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
@@ -227,11 +221,7 @@ class ModelFactory {
   private static function secondsToRoundedMinutes(seconds as Float) as Number {
     return Math.round(seconds / 60.0).toNumber();
   }
-  static function calculateSolarPosition(moment as Moment?, latitude as Float?, longitude as Float?) as Lang.Dictionary? {
-    if (moment == null || latitude == null || longitude == null) {
-      return null;
-    }
-
+  static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
     var jd = moment.value().toFloat() / 86400.0 + 2440587.5;
     var T = (jd - 2451545.0) / 36525.0;
 
