@@ -91,16 +91,14 @@ class SunView extends WatchUi.View {
     var minAngle = relativeAngle(model.minSunAzimuth);
     var maxAngle = relativeAngle(model.maxSunAzimuth);
     var currentAngle = relativeAngle(activeAzimuth);
-    var sweep = computeSweep(minAngle, maxAngle, isClockwise);
     var overlayRadius = radius + 6;
 
-    if (sweep > 0) {
+    if (minAngle != maxAngle) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.setPenWidth(10);
-      var endAngle = isClockwise ? normalizeAngle(minAngle - sweep) : normalizeAngle(minAngle + sweep);
       // drawArc uses 0 deg at 3 o'clock and increases counterclockwise; convert from our 0-deg-at-top clockwise system
       var startArcAngle = normalizeAngle(90 - minAngle);
-      var endArcAngle = normalizeAngle(90 - endAngle);
+      var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, bitmaps.ditherLarge.getBitmap());
@@ -143,22 +141,6 @@ class SunView extends WatchUi.View {
       normalized += 360;
     }
     return normalized.toFloat();
-  }
-
-  private function computeSweep(startAngle as Float or Number, endAngle as Float or Number, clockwise as Boolean) as Float {
-    if (clockwise) {
-      var diff = startAngle - endAngle;
-      if (diff < 0) {
-        diff += 360;
-      }
-      return diff.toFloat();
-    }
-
-    var ccwDiff = endAngle - startAngle;
-    if (ccwDiff < 0) {
-      ccwDiff += 360;
-    }
-    return ccwDiff.toFloat();
   }
 
   private function getPointAtAngle(centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Array<Number> {
