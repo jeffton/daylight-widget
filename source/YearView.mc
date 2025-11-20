@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.WatchUi;
+import Toybox.Time;
 import Toybox.Lang;
 import Toybox.Math;
 
@@ -62,13 +63,17 @@ class YearView extends WatchUi.View {
     var width = 20;
     var height = 70;
     dc.drawRectangle(x, y, width, height);
-    var currentMinutes = model.currentDayMinutes;
-    var minMinutes = model.shortestDayMinutes;
-    var maxMinutes = model.longestDayMinutes;
+    var currentMinutes = durationMinutes(model.currentDayDuration);
+    var minMinutes = durationMinutes(model.shortestDayDuration);
+    var maxMinutes = durationMinutes(model.longestDayDuration);
+    var spanMinutes = maxMinutes - minMinutes;
+    if (spanMinutes <= 0) {
+      return;
+    }
 
     var dayLengthAsHeight = Math.round(
       (currentMinutes - minMinutes).toFloat() * height /
-      (maxMinutes - minMinutes).toFloat()
+      spanMinutes.toFloat()
     );
 
     dc.fillRectangle(x, y + height - dayLengthAsHeight, width, dayLengthAsHeight);
@@ -86,13 +91,17 @@ class YearView extends WatchUi.View {
 
   function drawDayLengthChart(dc as Dc, x as Number, y as Number, radius as Number) {
     var samples = model.dayLengthSamples;
-    var maxMinutes = model.longestDayMinutes;
+    var maxMinutes = durationMinutes(model.longestDayDuration);
+    if (samples.size() == 0 || maxMinutes <= 0) {
+      return;
+    }
 
     var polygonPoints = [];
     for (var idx = 0; idx < samples.size(); idx++) {
       var sample = samples[idx];
       var dayValue = sample["day"];
-      var minuteValue = sample["minutes"];
+      var duration = sample["duration"] as Time.Duration;
+      var minuteValue = durationMinutes(duration);
       var ratio = minuteValue.toFloat() / maxMinutes.toFloat();
       if (ratio < 0) {
         ratio = 0;
@@ -173,6 +182,10 @@ class YearView extends WatchUi.View {
       angle = 0.0;
     }
     return angle;
+  }
+
+  private function durationMinutes(duration as Time.Duration) as Float {
+    return duration.value().toFloat() / 60.0;
   }
 
 

@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Time;
 
 (:glance)
 class Model {
@@ -18,9 +19,9 @@ class Model {
   var currentSolarAltitude as Number = 0;
   var maxSolarAltitude as Number = 0;
 
-  var shortestDayMinutes as Number = 0;
-  var longestDayMinutes as Number = 0;
-  var currentDayMinutes as Number = 0;
+  var shortestDayDuration as Time.Duration = new Time.Duration(0);
+  var longestDayDuration as Time.Duration = new Time.Duration(0);
+  var currentDayDuration as Time.Duration = new Time.Duration(0);
   var monthStartDays as Array<Number> = [];
   var dayLengthSamples as Array<Lang.Dictionary> = [];
   

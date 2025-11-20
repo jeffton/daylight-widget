@@ -27,20 +27,19 @@ class ModelFactory {
 
     var sunriseToday = Weather.getSunrise(here, today);
     var sunsetToday = Weather.getSunset(here, today);
-    var currentDaySeconds = getDaylightSeconds(sunriseToday, sunsetToday);
-    if (currentDaySeconds == null) {
+    var currentDayDuration = getDaylightDuration(sunriseToday, sunsetToday);
+    if (currentDayDuration == null) {
       return null;
     }
-    var currentDayMinutes = secondsToRoundedMinutes(currentDaySeconds);
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
-    var previousDaySeconds = calculateDaylightSecondsForMoment(here, yesterdayMoment);
+    var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
 
-    var shortestDayMinutes = null;
-    var longestDayMinutes = null;
+    var shortestDayDuration = null;
+    var longestDayDuration = null;
     var shortestDayOfYear = currentDayOfYear;
     var longestDayOfYear = currentDayOfYear;
 
@@ -48,17 +47,27 @@ class ModelFactory {
     for (var idx = 0; idx < solsticeDayIndices.size(); idx++) {
       var dayIndex = solsticeDayIndices[idx];
       var dayMoment = startOfYear.add(new Time.Duration((dayIndex - 1) * Gregorian.SECONDS_PER_DAY));
-      var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment);
+      var daylightDuration = calculateDaylightDurationForMoment(here, dayMoment);
+      if (daylightDuration == null) {
+        continue;
+      }
 
-      if (shortestDayMinutes == null || daylightMinutes < shortestDayMinutes) {
-        shortestDayMinutes = daylightMinutes;
+      if (shortestDayDuration == null || durationSeconds(daylightDuration) < durationSeconds(shortestDayDuration)) {
+        shortestDayDuration = daylightDuration;
         shortestDayOfYear = dayIndex;
       }
 
-      if (longestDayMinutes == null || daylightMinutes > longestDayMinutes) {
-        longestDayMinutes = daylightMinutes;
+      if (longestDayDuration == null || durationSeconds(daylightDuration) > durationSeconds(longestDayDuration)) {
+        longestDayDuration = daylightDuration;
         longestDayOfYear = dayIndex;
       }
+    }
+
+    if (shortestDayDuration == null) {
+      shortestDayDuration = currentDayDuration;
+    }
+    if (longestDayDuration == null) {
+      longestDayDuration = currentDayDuration;
     }
 
     var solarPosition = calculateSolarPosition(now, latitude, longitude);
@@ -75,11 +84,11 @@ class ModelFactory {
     model.daysInYear = daysInYear;
     model.currentDate = dateInfo.day;
     model.currentMonth = getMonthAbbreviation(today);
-    model.shortestDayMinutes = shortestDayMinutes;
-    model.longestDayMinutes = longestDayMinutes;
-    model.currentDayMinutes = currentDayMinutes;
-    model.currentDayLengthDisplay = formatDayLengthString(currentDayMinutes);
-    model.dayLengthChange = formatDayLengthChange(currentDaySeconds, previousDaySeconds);
+    model.shortestDayDuration = shortestDayDuration;
+    model.longestDayDuration = longestDayDuration;
+    model.currentDayDuration = currentDayDuration;
+    model.currentDayLengthDisplay = formatDayLengthString(currentDayDuration);
+    model.dayLengthChange = formatDayLengthChange(currentDayDuration, previousDayDuration);
     model.currentSunAzimuth = currentSunAzimuth;
     model.currentSolarAltitude = solarPosition["altitude"];
     model.maxSolarAltitude = solarPosition["maxAltitude"];
@@ -104,14 +113,6 @@ class ModelFactory {
       days.add(getDayOfYear(year, 12, decemberDays[idx2]));
     }
     return days;
-  }
-
-  private static function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number? {
-    var seconds = getDaylightSeconds(sunrise, sunset);
-    if (seconds == null) {
-      return null;
-    }
-    return secondsToRoundedMinutes(seconds);
   }
 
   private static function getDayOfYear(year as Number, month as Number, day as Number) as Number {
@@ -144,39 +145,54 @@ class ModelFactory {
     var samples = [];
     var dayIndex = 1;
     while (dayIndex <= daysInYear) {
-      samples.add(buildDayLengthSample(startOfYear, here, dayIndex));
+      addDayLengthSample(samples, startOfYear, here, dayIndex);
       dayIndex += 10;
     }
 
     if (samples.size() == 0 || samples[samples.size() - 1]["day"] != daysInYear) {
-      samples.add(buildDayLengthSample(startOfYear, here, daysInYear));
+      addDayLengthSample(samples, startOfYear, here, daysInYear);
     }
 
     return samples;
   }
 
-  private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as Lang.Dictionary {
+  private static function addDayLengthSample(samples as Array<Lang.Dictionary>, startOfYear as Moment, here, dayOfYear as Number) as Void {
+    var sample = buildDayLengthSample(startOfYear, here, dayOfYear);
+    if (sample != null) {
+      samples.add(sample);
+    }
+  }
+
+  private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as Lang.Dictionary? {
     var dayMoment = startOfYear.add(new Time.Duration((dayOfYear - 1) * Gregorian.SECONDS_PER_DAY));
-    var daylightMinutes = calculateDaylightMinutesForMoment(here, dayMoment);
+    var daylightDuration = calculateDaylightDurationForMoment(here, dayMoment);
+    if (daylightDuration == null) {
+      return null;
+    }
     return {
       "day" => dayOfYear,
-      "minutes" => daylightMinutes
+      "duration" => daylightDuration
     };
   }
 
-  private static function formatDayLengthChange(currentSeconds as Float, previousSeconds as Float) as String {
-    var delta = currentSeconds - previousSeconds;
+  private static function formatDayLengthChange(currentDuration as Time.Duration, previousDuration as Time.Duration?) as String {
+    if (previousDuration == null) {
+      return "0 m 00";
+    }
+
+    var delta = durationSeconds(currentDuration) - durationSeconds(previousDuration);
     if (delta == 0) {
       return "0 m 00";
     }
     var sign = (delta > 0) ? "+ " : "- ";
-    var magnitudeSeconds = delta;
-    if (magnitudeSeconds < 0) {
-      magnitudeSeconds = -magnitudeSeconds;
-    }
+    var magnitudeSeconds = absFloat(delta.toFloat());
     var roundedSeconds = Math.round(magnitudeSeconds).toNumber();
     var minutes = roundedSeconds / 60;
     var seconds = roundedSeconds % 60;
+    if (seconds == 60) {
+      seconds = 0;
+      minutes += 1;
+    }
     var secondStr = seconds.toString();
     if (seconds < 10) {
       secondStr = "0" + secondStr;
@@ -184,29 +200,34 @@ class ModelFactory {
     return sign + minutes.toString() + " m " + secondStr;
   }
 
-  private static function formatDayLengthString(minutes as Number) as String {
-    var totalMinutes = minutes.toNumber();
-    var hours = Math.floor(totalMinutes / 60.0).toNumber();
-    var remaining = (totalMinutes - hours * 60).toNumber();
-    var minuteStr = remaining.toString();
-    if (remaining < 10) {
+  private static function formatDayLengthString(duration as Time.Duration) as String {
+    var totalSeconds = durationSeconds(duration);
+    var hours = Math.floor(totalSeconds / 3600.0).toNumber();
+    var remainingSeconds = totalSeconds - hours * 3600.0;
+    var minutes = Math.round(remainingSeconds / 60.0).toNumber();
+    if (minutes == 60) {
+      hours += 1;
+      minutes = 0;
+    }
+    var minuteStr = minutes.toString();
+    if (minutes < 10) {
       minuteStr = "0" + minuteStr;
     }
     return hours.toString() + " t " + minuteStr;
   }
 
-  private static function calculateDaylightMinutesForMoment(here, moment as Moment) as Number? {
-    var seconds = calculateDaylightSecondsForMoment(here, moment);
+  private static function calculateDaylightDurationForMoment(here, moment as Moment) as Time.Duration? {
+    var sunrise = Weather.getSunrise(here, moment);
+    var sunset = Weather.getSunset(here, moment);
+    return getDaylightDuration(sunrise, sunset);
+  }
+
+  private static function getDaylightDuration(sunrise as Moment?, sunset as Moment?) as Time.Duration? {
+    var seconds = getDaylightSeconds(sunrise, sunset);
     if (seconds == null) {
       return null;
     }
-    return secondsToRoundedMinutes(seconds);
-  }
-
-  private static function calculateDaylightSecondsForMoment(here, moment as Moment) as Float? {
-    var sunrise = Weather.getSunrise(here, moment);
-    var sunset = Weather.getSunset(here, moment);
-    return getDaylightSeconds(sunrise, sunset);
+    return secondsToDuration(seconds);
   }
 
   private static function getDaylightSeconds(sunrise as Moment?, sunset as Moment?) as Float? {
@@ -220,9 +241,14 @@ class ModelFactory {
     return seconds;
   }
 
-  private static function secondsToRoundedMinutes(seconds as Float) as Number {
-    return Math.round(seconds / 60.0).toNumber();
+  private static function secondsToDuration(seconds as Float) as Time.Duration {
+    return new Time.Duration(Math.round(seconds).toNumber());
   }
+
+  private static function durationSeconds(duration as Time.Duration) as Float {
+    return duration.value().toFloat();
+  }
+
   static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
     var jd = moment.value().toFloat() / 86400.0 + 2440587.5;
     var T = (jd - 2451545.0) / 36525.0;
