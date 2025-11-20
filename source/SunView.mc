@@ -35,11 +35,16 @@ class SunView extends WatchUi.View {
   function onUpdate(dc as Dc) as Void {
     View.onUpdate(dc);
 
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
     var compassX = 67;
     var compassY = 110;
     var compassRadius = 60;
 
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+    if (model != null) {
+      drawSunTrack(dc, compassX, compassY, compassRadius - 6);
+    }
+
     drawCompassFace(dc, compassX, compassY, compassRadius);
 
     if (model == null) {
@@ -49,7 +54,6 @@ class SunView extends WatchUi.View {
 
     drawDayLengthText(dc);
     drawDayLengthBar(dc);
-    drawSunTrack(dc, compassX, compassY, compassRadius - 6);
     drawSunAngle(dc, compassX, compassY);
     drawYearCircle(dc);
   }
@@ -58,21 +62,18 @@ class SunView extends WatchUi.View {
     dc.setPenWidth(2);
     dc.drawCircle(centerX, centerY, radius);
 
-    var tickStep = 30;
+    var tickStep = 90;
     for (var angle = 0; angle < 360; angle += tickStep) {
       var displayAngle = relativeAngle(angle);
-      var longTick = (angle % 90 == 0);
       var outerPoint = getPointAtAngle(centerX, centerY, radius, displayAngle);
-      var innerRadius = longTick ? radius - 14 : radius - 8;
+      var innerRadius = radius - 14;
       var innerPoint = getPointAtAngle(centerX, centerY, innerRadius, displayAngle);
-      dc.setPenWidth(longTick ? 2 : 1);
+      dc.setPenWidth(2);
       dc.drawLine(innerPoint[0], innerPoint[1], outerPoint[0], outerPoint[1]);
 
-      if (longTick) {
-        var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
-        var label = getCardinalLabel(angle);
-        dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-      }
+      var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
+      var label = getCardinalLabel(angle);
+      dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     dc.setPenWidth(1);
@@ -91,12 +92,16 @@ class SunView extends WatchUi.View {
     var maxAngle = relativeAngle(model.maxSunAzimuth);
     var currentAngle = relativeAngle(activeAzimuth);
     var sweep = computeSweep(minAngle, maxAngle, isClockwise);
+    var overlayRadius = radius + 6;
 
     if (sweep > 0) {
-      dc.setPenWidth(2);
+      dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+      dc.setPenWidth(10);
       drawArcSegment(dc, centerX, centerY, radius, minAngle, sweep, isClockwise);
+      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, bitmaps.ditherLarge.getBitmap());
     }
 
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     var sunPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
     dc.fillCircle(sunPoint[0], sunPoint[1], 6);
   }
