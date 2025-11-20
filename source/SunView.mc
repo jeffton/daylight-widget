@@ -71,7 +71,7 @@ class SunView extends WatchUi.View {
       if (longTick) {
         var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
         var label = getCardinalLabel(angle);
-        dc.drawText(labelPoint[0], labelPoint[1] - 6, Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
       }
     }
 
@@ -105,7 +105,7 @@ class SunView extends WatchUi.View {
 
   private function drawSunAngle(dc as Dc, centerX as Number, centerY as Number) as Void {
     var angle = Math.round(model.currentSolarAltitude).toNumber();
-    var angleText = angle.toString() + " deg";
+    var angleText = angle.toString() + "°";
     dc.drawText(centerX, centerY - 8, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
