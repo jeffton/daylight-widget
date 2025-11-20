@@ -222,9 +222,9 @@ class SunView extends WatchUi.View {
   }
 
   private function drawDayLengthBar(dc as Dc) {
-    var x = 140;
+    var x = 142;
     var y = 80;
-    var width = 20;
+    var width = 15;
     var height = 70;
     dc.setPenWidth(2);
     dc.drawRectangle(x, y, width, height);
