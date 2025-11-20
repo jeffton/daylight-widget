@@ -61,7 +61,7 @@ class ModelFactory {
       }
     }
 
-    var solarPosition = calculateSolarPosition(now, latitude, longitude, here);
+    var solarPosition = calculateSolarPosition(now, latitude, longitude);
     var declination = solarPosition["declination"].toFloat();
     var hourAngle = solarPosition["hourAngle"].toFloat();
     var sunTrack = calculateSunriseSunsetAzimuth(latitude, declination);
@@ -223,7 +223,7 @@ class ModelFactory {
   private static function secondsToRoundedMinutes(seconds as Float) as Number {
     return Math.round(seconds / 60.0).toNumber();
   }
-  static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float, location as Position.Location) as Lang.Dictionary {
+  static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
     var jd = moment.value().toFloat() / 86400.0 + 2440587.5;
     var T = (jd - 2451545.0) / 36525.0;
 
@@ -247,19 +247,6 @@ class ModelFactory {
     var rightAscension = Math.toDegrees(Math.atan2(Math.cos(Math.toRadians(epsilon)) * Math.sin(Math.toRadians(lambda)), Math.cos(Math.toRadians(lambda))));
     rightAscension = normalizeDegrees(rightAscension);
 
-    var localMoment = Gregorian.localMoment(location, moment);
-    var localMinutes = 0.0;
-    var timeZoneHours = 0.0;
-    if (localMoment != null) {
-      var info = Gregorian.info(localMoment, Time.FORMAT_MEDIUM);
-      localMinutes = info.hour * 60 + info.min + info.sec / 60.0;
-      var totalOffsetSeconds = localMoment.getTimeZoneOffset() + localMoment.getDaylightSavingsTimeOffset();
-      timeZoneHours = totalOffsetSeconds / 3600.0;
-    } else {
-      var fallbackInfo = Gregorian.info(moment, Time.FORMAT_MEDIUM);
-      localMinutes = fallbackInfo.hour * 60 + fallbackInfo.min + fallbackInfo.sec / 60.0;
-    }
-
     var y = Math.pow(Math.tan(Math.toRadians(epsilon / 2.0)), 2);
     var eqTime = 4.0 * Math.toDegrees(
       y * Math.sin(2.0 * Math.toRadians(L0))
@@ -268,8 +255,9 @@ class ModelFactory {
       - 0.5 * y * y * Math.sin(4.0 * Math.toRadians(L0))
       - 1.25 * eccent * eccent * Math.sin(2.0 * Math.toRadians(M))
     );
-    var timeOffset = eqTime + 4.0 * longitude - 60.0 * timeZoneHours;
-    var trueSolarTime = localMinutes + timeOffset;
+    var utcSeconds = moment.value().toFloat();
+    var utcMinutes = (utcSeconds / 60.0) - 1440.0 * Math.floor((utcSeconds / 60.0) / 1440.0);
+    var trueSolarTime = utcMinutes + eqTime + 4.0 * longitude;
     trueSolarTime = trueSolarTime - 1440.0 * Math.floor(trueSolarTime / 1440.0);
 
     var hourAngle = trueSolarTime / 4.0 - 180.0;
