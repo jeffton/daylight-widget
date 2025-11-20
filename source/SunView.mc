@@ -37,7 +37,6 @@ class SunView extends WatchUi.View {
     var radius = Math.floor(shorterSide / 2 - 16).toNumber();
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-    drawHeadingBanner(dc, centerX);
     drawCompassFace(dc, centerX, centerY, radius);
 
     if (model == null) {
@@ -46,14 +45,6 @@ class SunView extends WatchUi.View {
     }
 
     drawSunTrack(dc, centerX, centerY, radius - 6);
-  }
-
-  private function drawHeadingBanner(dc as Dc, centerX as Number) as Void {
-    var headingText = hasHeading ? "Heading " + formatAngle(compassHeading) : "Heading --";
-    dc.drawText(centerX, 8, Graphics.FONT_MEDIUM, headingText, Graphics.TEXT_JUSTIFY_CENTER);
-    if (!hasHeading) {
-      dc.drawText(centerX, 26, Graphics.FONT_TINY, "Rotate wrist to activate compass", Graphics.TEXT_JUSTIFY_CENTER);
-    }
   }
 
   private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
@@ -97,14 +88,7 @@ class SunView extends WatchUi.View {
     drawAngleMarker(dc, centerX, centerY, radius, minAngle);
     drawAngleMarker(dc, centerX, centerY, radius, maxAngle);
 
-    drawAngleLabel(dc, centerX, centerY, radius - 12, minAngle, "Min " + formatAngle(model.minSunAzimuth));
-    drawAngleLabel(dc, centerX, centerY, radius - 12, maxAngle, "Max " + formatAngle(model.maxSunAzimuth));
-
     drawCurrentLine(dc, centerX, centerY, radius, currentAngle);
-    drawAngleLabel(dc, centerX, centerY, radius - 24, currentAngle, "Now " + formatAngle(model.currentSunAzimuth));
-
-    var directionText = isClockwise ? "Path CW" : "Path CCW";
-    dc.drawText(centerX, centerY + radius + 12, Graphics.FONT_TINY, directionText, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   private function drawNoDataMessage(dc as Dc, centerX as Number, centerY as Number) as Void {
@@ -121,11 +105,6 @@ class SunView extends WatchUi.View {
   private function drawAngleMarker(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Void {
     var markerPoint = getPointAtAngle(centerX, centerY, radius, angle);
     dc.fillCircle(markerPoint[0], markerPoint[1], 3);
-  }
-
-  private function drawAngleLabel(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number, text as String) as Void {
-    var labelPoint = getPointAtAngle(centerX, centerY, radius, angle);
-    dc.drawText(labelPoint[0], labelPoint[1] - 6, Graphics.FONT_TINY, text, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   private function drawArcSegment(dc as Dc, centerX as Number, centerY as Number, radius as Number, startAngle as Float or Number, sweep as Float or Number, clockwise as Boolean) as Void {
