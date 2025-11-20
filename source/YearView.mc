@@ -53,7 +53,7 @@ class YearView extends WatchUi.View {
     var x = 64;
     var y = 2;
     dc.drawText(x, y, Graphics.FONT_MEDIUM, model.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
-    dc.drawText(x, y + 22, Graphics.FONT_SMALL, model.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x - 6, y + 22, Graphics.FONT_SMALL, model.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   function drawDayLengthBar(dc as Dc) {

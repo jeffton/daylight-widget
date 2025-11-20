@@ -27,13 +27,14 @@ class ModelFactory {
 
     var sunriseToday = Weather.getSunrise(here, today);
     var sunsetToday = Weather.getSunset(here, today);
-    var currentDayMinutes = getDaylightMinutes(sunriseToday, sunsetToday);
-    if (currentDayMinutes == null) {
+    var currentDaySeconds = getDaylightSeconds(sunriseToday, sunsetToday);
+    if (currentDaySeconds == null) {
       return null;
     }
+    var currentDayMinutes = secondsToRoundedMinutes(currentDaySeconds);
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
-    var previousDayMinutes = calculateDaylightMinutesForMoment(here, yesterdayMoment);
+    var previousDaySeconds = calculateDaylightSecondsForMoment(here, yesterdayMoment);
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
@@ -76,7 +77,7 @@ class ModelFactory {
     model.longestDayMinutes = longestDayMinutes;
     model.currentDayMinutes = currentDayMinutes;
     model.currentDayLengthDisplay = formatDayLengthString(currentDayMinutes);
-    model.dayLengthChange = formatDayLengthChange(currentDayMinutes, previousDayMinutes);
+    model.dayLengthChange = formatDayLengthChange(currentDaySeconds, previousDaySeconds);
     if (solarPosition != null) {
       model.currentSunAzimuth = solarPosition["azimuth"];
       model.currentSolarAltitude = solarPosition["altitude"];
@@ -110,15 +111,11 @@ class ModelFactory {
   }
 
   private static function getDaylightMinutes(sunrise as Moment?, sunset as Moment?) as Number? {
-    if (sunrise == null || sunset == null) {
+    var seconds = getDaylightSeconds(sunrise, sunset);
+    if (seconds == null) {
       return null;
     }
-
-    var seconds = sunset.value().toFloat() - sunrise.value().toFloat();
-    if (seconds < 0) {
-      seconds = 0;
-    }
-    return Math.round(seconds / 60.0).toNumber();
+    return secondsToRoundedMinutes(seconds);
   }
 
   private static function getDayOfYear(year as Number, month as Number, day as Number) as Number {
@@ -171,17 +168,24 @@ class ModelFactory {
     };
   }
 
-  private static function formatDayLengthChange(currentMinutes as Number, previousMinutes as Number) as String {
-    var delta = currentMinutes - previousMinutes;
+  private static function formatDayLengthChange(currentSeconds as Float, previousSeconds as Float) as String {
+    var delta = currentSeconds - previousSeconds;
     if (delta == 0) {
-      return "0 min";
+      return "0 m 00";
     }
     var sign = (delta > 0) ? "+ " : "- ";
-    var magnitude = delta;
-    if (magnitude < 0) {
-      magnitude = -magnitude;
+    var magnitudeSeconds = delta;
+    if (magnitudeSeconds < 0) {
+      magnitudeSeconds = -magnitudeSeconds;
     }
-    return sign + magnitude + " min";
+    var roundedSeconds = Math.round(magnitudeSeconds).toNumber();
+    var minutes = roundedSeconds / 60;
+    var seconds = roundedSeconds % 60;
+    var secondStr = seconds.toString();
+    if (seconds < 10) {
+      secondStr = "0" + secondStr;
+    }
+    return sign + minutes.toString() + " m " + secondStr;
   }
 
   private static function formatDayLengthString(minutes as Number) as String {
@@ -196,11 +200,33 @@ class ModelFactory {
   }
 
   private static function calculateDaylightMinutesForMoment(here, moment as Moment) as Number? {
-    var sunrise = Weather.getSunrise(here, moment);
-    var sunset = Weather.getSunset(here, moment);
-    return getDaylightMinutes(sunrise, sunset);
+    var seconds = calculateDaylightSecondsForMoment(here, moment);
+    if (seconds == null) {
+      return null;
+    }
+    return secondsToRoundedMinutes(seconds);
   }
 
+  private static function calculateDaylightSecondsForMoment(here, moment as Moment) as Float? {
+    var sunrise = Weather.getSunrise(here, moment);
+    var sunset = Weather.getSunset(here, moment);
+    return getDaylightSeconds(sunrise, sunset);
+  }
+
+  private static function getDaylightSeconds(sunrise as Moment?, sunset as Moment?) as Float? {
+    if (sunrise == null || sunset == null) {
+      return null;
+    }
+    var seconds = sunset.value().toFloat() - sunrise.value().toFloat();
+    if (seconds < 0) {
+      seconds = 0;
+    }
+    return seconds;
+  }
+
+  private static function secondsToRoundedMinutes(seconds as Float) as Number {
+    return Math.round(seconds / 60.0).toNumber();
+  }
   private static function calculateSolarPosition(moment as Moment?, latitude as Float?, longitude as Float?) as Lang.Dictionary? {
     if (moment == null || latitude == null || longitude == null) {
       return null;
