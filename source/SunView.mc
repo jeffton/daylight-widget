@@ -104,7 +104,7 @@ class SunView extends WatchUi.View {
   private function drawSunAngle(dc as Dc, centerX as Number, centerY as Number) as Void {
     var angle = Math.round(model.currentSolarAltitude).toNumber();
     var angleText = angle.toString() + "°";
-    dc.drawText(centerX, centerY - 8, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
   }
 
   private function drawNoDataMessage(dc as Dc, centerX as Number, centerY as Number) as Void {
