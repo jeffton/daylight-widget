@@ -186,7 +186,7 @@ class SunView extends WatchUi.View {
     }
 
     var positionInfo = Position.getInfo();
-    if (positionInfo == null || positionInfo.position == null) {
+    if (positionInfo.position == null) {
       return;
     }
     var latLon = positionInfo.position.toDegrees();
@@ -204,7 +204,7 @@ class SunView extends WatchUi.View {
   }
 
   private function startCompassUpdates() as Void {
-    if (sensorEventsEnabled || !(Sensor has :enableSensorEvents)) {
+    if (sensorEventsEnabled) {
       return;
     }
     Sensor.enableSensorEvents(method(:onSensorInfo));
@@ -212,7 +212,7 @@ class SunView extends WatchUi.View {
   }
 
   private function stopCompassUpdates() as Void {
-    if (!sensorEventsEnabled || !(Sensor has :enableSensorEvents)) {
+    if (!sensorEventsEnabled) {
       return;
     }
     Sensor.enableSensorEvents(null);
