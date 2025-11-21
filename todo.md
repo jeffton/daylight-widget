@@ -6,13 +6,6 @@
 
 - Ikon
 
-- Hurtigere opdates på kompas?
-
 - Visning hvis vi ikke har position
 
-Delta siden i går har vist 2 og 4 minutter samme dag. Noget er off.
 
-
-Kompas: ekspander sol ind til midten (evt næsten)
-
-Refaktorer omkring getDaylightDuration - brug Moments og Durations
