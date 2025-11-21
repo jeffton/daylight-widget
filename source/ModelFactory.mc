@@ -233,7 +233,7 @@ class ModelFactory {
   }
 
   static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
-    var jd = moment.value().toFloat() / 86400.0 + 2440587.5;
+    var jd = moment.value() / 86400.0 + 2440587.5;
     var T = (jd - 2451545.0) / 36525.0;
 
     var L0 = normalizeDegrees(280.46646 + T * (36000.76983 + 0.0003032 * T));
@@ -264,7 +264,7 @@ class ModelFactory {
       - 0.5 * y * y * Math.sin(4.0 * Math.toRadians(L0))
       - 1.25 * eccent * eccent * Math.sin(2.0 * Math.toRadians(M))
     );
-    var utcSeconds = moment.value().toFloat();
+    var utcSeconds = moment.value();
     var utcMinutes = (utcSeconds / 60.0) - 1440.0 * Math.floor((utcSeconds / 60.0) / 1440.0);
     var trueSolarTime = utcMinutes + eqTime + 4.0 * longitude;
     trueSolarTime = trueSolarTime - 1440.0 * Math.floor(trueSolarTime / 1440.0);

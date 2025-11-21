@@ -92,18 +92,18 @@ class SunView extends WatchUi.View {
 
     if (minAngle != maxAngle) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-      dc.setPenWidth(10);
+      dc.setPenWidth(40);
       // drawArc uses 0 deg at 3 o'clock and increases counterclockwise; convert from our 0-deg-at-top clockwise system
       var startArcAngle = normalizeAngle(90 - minAngle);
       var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
-      dc.drawArc(centerX, centerY, radius, direction, startArcAngle, endArcAngle);
+      dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, bitmaps.ditherLarge.getBitmap());
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     var sunPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
-    dc.fillCircle(sunPoint[0], sunPoint[1], 6);
+    dc.fillCircle(sunPoint[0], sunPoint[1], 8);
   }
 
   private function drawSunAngle(dc as Dc, centerX as Number, centerY as Number) as Void {
