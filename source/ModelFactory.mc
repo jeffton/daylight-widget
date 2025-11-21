@@ -180,12 +180,12 @@ class ModelFactory {
       return "0 m 00";
     }
 
-    var delta = currentDuration.subtract(previousDuration).value();
-    if (delta == 0) {
+    var comparison = currentDuration.compare(previousDuration);
+    if (comparison == 0) {
       return "0 m 00";
     }
-    var sign = (delta > 0) ? "+ " : "- ";
-    var magnitudeSeconds = absFloat(delta.toFloat());
+    var sign = (comparison > 0) ? "+ " : "- ";
+    var magnitudeSeconds = currentDuration.subtract(previousDuration).value();
     var roundedSeconds = Math.round(magnitudeSeconds).toNumber();
     var minutes = roundedSeconds / 60;
     var seconds = roundedSeconds % 60;
