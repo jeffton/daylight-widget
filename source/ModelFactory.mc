@@ -85,8 +85,8 @@ class ModelFactory {
     model.shortestDayDuration = shortestDayDuration;
     model.longestDayDuration = longestDayDuration;
     model.currentDayDuration = currentDayDuration;
-    model.currentDayLengthDisplay = formatDayLengthString(currentDayDuration);
-    model.dayLengthChange = formatDayLengthChange(currentDayDuration, previousDayDuration);
+    model.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
+    model.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
     model.currentSunAzimuth = currentSunAzimuth;
     model.currentSolarAltitude = solarPosition["altitude"];
     model.maxSolarAltitude = solarPosition["maxAltitude"];
@@ -166,47 +166,6 @@ class ModelFactory {
       "day" => dayOfYear,
       "duration" => daylightDuration
     };
-  }
-
-  private static function formatDayLengthChange(currentDuration as Time.Duration, previousDuration as Time.Duration?) as String {
-    if (previousDuration == null) {
-      return "0 m 00";
-    }
-
-    var comparison = currentDuration.compare(previousDuration);
-    if (comparison == 0) {
-      return "0 m 00";
-    }
-    var sign = (comparison > 0) ? "+ " : "- ";
-    var magnitudeSeconds = currentDuration.subtract(previousDuration).value();
-    var roundedSeconds = Math.round(magnitudeSeconds).toNumber();
-    var minutes = roundedSeconds / 60;
-    var seconds = roundedSeconds % 60;
-    if (seconds == 60) {
-      seconds = 0;
-      minutes += 1;
-    }
-    var secondStr = seconds.toString();
-    if (seconds < 10) {
-      secondStr = "0" + secondStr;
-    }
-    return sign + minutes.toString() + " m " + secondStr;
-  }
-
-  private static function formatDayLengthString(duration as Time.Duration) as String {
-    var totalSeconds = duration.value();
-    var hours = Math.floor(totalSeconds / 3600.0).toNumber();
-    var remainingSeconds = totalSeconds - hours * 3600.0;
-    var minutes = Math.round(remainingSeconds / 60.0).toNumber();
-    if (minutes == 60) {
-      hours += 1;
-      minutes = 0;
-    }
-    var minuteStr = minutes.toString();
-    if (minutes < 10) {
-      minuteStr = "0" + minuteStr;
-    }
-    return hours.toString() + " t " + minuteStr;
   }
 
   private static function calculateDaylightDurationForMoment(here, moment as Moment) as Time.Duration? {
