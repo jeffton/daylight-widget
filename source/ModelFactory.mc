@@ -52,12 +52,12 @@ class ModelFactory {
         continue;
       }
 
-      if (shortestDayDuration == null || durationSeconds(daylightDuration) < durationSeconds(shortestDayDuration)) {
+      if (shortestDayDuration == null || daylightDuration.compare(shortestDayDuration) < 0) {
         shortestDayDuration = daylightDuration;
         shortestDayOfYear = dayIndex;
       }
 
-      if (longestDayDuration == null || durationSeconds(daylightDuration) > durationSeconds(longestDayDuration)) {
+      if (longestDayDuration == null || daylightDuration.compare(longestDayDuration) > 0) {
         longestDayDuration = daylightDuration;
         longestDayOfYear = dayIndex;
       }
@@ -180,7 +180,7 @@ class ModelFactory {
       return "0 m 00";
     }
 
-    var delta = durationSeconds(currentDuration) - durationSeconds(previousDuration);
+    var delta = currentDuration.subtract(previousDuration).value();
     if (delta == 0) {
       return "0 m 00";
     }
@@ -201,7 +201,7 @@ class ModelFactory {
   }
 
   private static function formatDayLengthString(duration as Time.Duration) as String {
-    var totalSeconds = durationSeconds(duration);
+    var totalSeconds = duration.value();
     var hours = Math.floor(totalSeconds / 3600.0).toNumber();
     var remainingSeconds = totalSeconds - hours * 3600.0;
     var minutes = Math.round(remainingSeconds / 60.0).toNumber();
@@ -230,10 +230,6 @@ class ModelFactory {
       return new Time.Duration(0);
     }
     return sunset.subtract(sunrise);
-  }
-
-  private static function durationSeconds(duration as Time.Duration) as Float {
-    return duration.value().toFloat();
   }
 
   static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
