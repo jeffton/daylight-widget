@@ -26,8 +26,8 @@ class YearCircleRenderer {
 
   private function drawDayLengthChart(dc as Dc, model as Model, x as Number, y as Number, radius as Number) {
     var samples = model.dayLengthSamples;
-    var maxMinutes = durationMinutes(model.longestDayDuration);
-    if (samples.size() == 0 || maxMinutes <= 0) {
+    var maxDuration = model.longestDayDuration.value();
+    if (samples.size() == 0 || maxDuration <= 0) {
       return;
     }
 
@@ -36,8 +36,8 @@ class YearCircleRenderer {
       var sample = samples[idx];
       var dayValue = sample["day"];
       var duration = sample["duration"] as Time.Duration;
-      var minuteValue = durationMinutes(duration);
-      var ratio = minuteValue.toFloat() / maxMinutes.toFloat();
+      var durationValue = duration.value();
+      var ratio = durationValue.toFloat() / maxDuration.toFloat();
       if (ratio < 0) {
         ratio = 0;
       } else if (ratio > 1) {
@@ -113,9 +113,5 @@ class YearCircleRenderer {
       angle = 0.0;
     }
     return angle;
-  }
-
-  private function durationMinutes(duration as Time.Duration) as Float {
-    return duration.value().toFloat() / 60.0;
   }
 }

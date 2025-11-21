@@ -2,7 +2,6 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Activity;
-import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -120,23 +119,19 @@ class SunView extends WatchUi.View {
     var height = 70;
     dc.setPenWidth(2);
     dc.drawRectangle(x, y, width, height);
-    var currentMinutes = durationMinutes(model.currentDayDuration);
-    var minMinutes = durationMinutes(model.shortestDayDuration);
-    var maxMinutes = durationMinutes(model.longestDayDuration);
-    var spanMinutes = maxMinutes - minMinutes;
-    if (spanMinutes <= 0) {
+    var currentDuration = model.currentDayDuration.value();
+    var minDuration = model.shortestDayDuration.value();
+    var maxDuration = model.longestDayDuration.value();
+    var spanDuration = maxDuration - minDuration;
+    if (spanDuration <= 0) {
       return;
     }
 
     var dayLengthAsHeight = Math.round(
-      (currentMinutes - minMinutes).toFloat() * height /
-      spanMinutes.toFloat()
+      (currentDuration - minDuration).toFloat() * height /
+      spanDuration.toFloat()
     );
 
     dc.fillRectangle(x, y + height - dayLengthAsHeight, width, dayLengthAsHeight);
-  }
-
-  private function durationMinutes(duration as Time.Duration) as Float {
-    return duration.value().toFloat() / 60.0;
   }
 }
