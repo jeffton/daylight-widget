@@ -82,8 +82,6 @@ class ModelFactory {
     model.longestDayOfYear = longestDayOfYear;
     model.currentDayOfYear = currentDayOfYear;
     model.daysInYear = daysInYear;
-    model.currentDate = dateInfo.day;
-    model.currentMonth = getMonthAbbreviation(today);
     model.shortestDayDuration = shortestDayDuration;
     model.longestDayDuration = longestDayDuration;
     model.currentDayDuration = currentDayDuration;
@@ -134,11 +132,6 @@ class ModelFactory {
       days.add(getDayOfYear(year, month, 1));
     }
     return days;
-  }
-
-  private static function getMonthAbbreviation(moment as Moment) as String {
-    var info = Gregorian.info(moment, Time.FORMAT_MEDIUM);
-    return info.month.toUpper();
   }
 
   private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<Lang.Dictionary> {
