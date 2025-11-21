@@ -27,10 +27,10 @@ class ModelFactory {
 
     var sunriseToday = Weather.getSunrise(here, today);
     var sunsetToday = Weather.getSunset(here, today);
-    var currentDayDuration = getDaylightDuration(sunriseToday, sunsetToday);
-    if (currentDayDuration == null) {
+    if (sunriseToday == null || sunsetToday == null) {
       return null;
     }
+    var currentDayDuration = getDaylightDuration(sunriseToday, sunsetToday);
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
     var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
@@ -219,30 +219,17 @@ class ModelFactory {
   private static function calculateDaylightDurationForMoment(here, moment as Moment) as Time.Duration? {
     var sunrise = Weather.getSunrise(here, moment);
     var sunset = Weather.getSunset(here, moment);
-    return getDaylightDuration(sunrise, sunset);
-  }
-
-  private static function getDaylightDuration(sunrise as Moment?, sunset as Moment?) as Time.Duration? {
-    var seconds = getDaylightSeconds(sunrise, sunset);
-    if (seconds == null) {
-      return null;
-    }
-    return secondsToDuration(seconds);
-  }
-
-  private static function getDaylightSeconds(sunrise as Moment?, sunset as Moment?) as Float? {
     if (sunrise == null || sunset == null) {
       return null;
     }
-    var seconds = sunset.value().toFloat() - sunrise.value().toFloat();
-    if (seconds < 0) {
-      seconds = 0;
-    }
-    return seconds;
+    return getDaylightDuration(sunrise, sunset);
   }
 
-  private static function secondsToDuration(seconds as Float) as Time.Duration {
-    return new Time.Duration(Math.round(seconds).toNumber());
+  private static function getDaylightDuration(sunrise as Moment, sunset as Moment) as Time.Duration {
+    if (sunset.compare(sunrise) <= 0) {
+      return new Time.Duration(0);
+    }
+    return sunset.subtract(sunrise);
   }
 
   private static function durationSeconds(duration as Time.Duration) as Float {
