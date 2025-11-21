@@ -1,11 +1,9 @@
 - Glance view
-  - Hvad skal der på - definer modellen til det
-  - Repo til at bygge den del
-  - Skal glance modellen caches i storage?
+  - Hvad skal der på
+    - forslag: to små hjul (nord op) og dagens længde hvis den kan være der
+      dvs. fuld model
+  - Skal modellen caches i storage?
 
 - Ikon
 
-- Ekstra view med azimuth og vinkel
-
-- getMonthAbbreviation skal ikke hardcode men hente date info
-- Har vi ikke Math.radToDeg?
+- Hurtigere opdates på kompas?
