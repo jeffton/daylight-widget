@@ -7,3 +7,5 @@
 - Ikon
 
 - Hurtigere opdates på kompas?
+
+- Visning hvis vi ikke har position
