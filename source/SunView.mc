@@ -184,7 +184,7 @@ class SunView extends WatchUi.View {
       return;
     }
     headingTimer = new Timer.Timer();
-    headingTimer.start(method(:pollHeading), 1000, true);
+    headingTimer.start(method(:pollHeading), 250, true);
   }
 
   private function stopHeadingUpdates() as Void {
