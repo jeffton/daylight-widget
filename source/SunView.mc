@@ -38,20 +38,16 @@ class SunView extends WatchUi.View {
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
+    if (model == null) {
+      drawNoDataMessage(dc);
+      return;
+    }
+
     var compassX = 67;
     var compassY = 110;
     var compassRadius = 60;
-
-    if (model != null) {
-      drawSunTrack(dc, compassX, compassY, compassRadius - 6);
-    }
-
+    drawSunTrack(dc, compassX, compassY, compassRadius - 6);
     drawCompassFace(dc, compassX, compassY, compassRadius);
-
-    if (model == null) {
-      drawNoDataMessage(dc, compassX, compassY);
-      return;
-    }
 
     drawDayLengthText(dc);
     drawDayLengthBar(dc);
@@ -112,8 +108,10 @@ class SunView extends WatchUi.View {
     dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
   }
 
-  private function drawNoDataMessage(dc as Dc, centerX as Number, centerY as Number) as Void {
-    dc.drawText(centerX, centerY, Graphics.FONT_SMALL, "Need GPS for sun data", Graphics.TEXT_JUSTIFY_CENTER);
+  private function drawNoDataMessage(dc as Dc) as Void {
+    var centerX = dc.getWidth() / 2;
+    var centerY = dc.getHeight() / 2;
+    dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, "Ingen position", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
   }
 
   private function drawCurrentLine(dc as Dc, centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Void {
