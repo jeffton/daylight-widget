@@ -1,10 +1,11 @@
-This is a Garmin Widget built for the Instinct 2 (monochrome display, 176x176 pixels). Draw in black and white only.
+This is a Garmin widget built for the Instinct 2 (monochrome display, 176x176 pixels). Draw in black and white only.
 
 Do not make null checks for variables that aren't nullable. Don't make arguments and variables nullable unless they must be.
 
-Be careful with number types and note the difference between Number, Numeric and Float. Don't convert to float unless we have to.
+Be careful with number types and note the difference between Number, Numeric and Float. Don't convert unless we have to.
 
-Always check the Garmin ConnectIQ API docs for involved classes. Sometimes things are surprising.
+Always check the Garmin ConnectIQ API docs for involved classes and methods. Sometimes things are surprising.
+https://developer.garmin.com/connect-iq/api-docs/
 
 Build command is given below. Build after all changes.
 
