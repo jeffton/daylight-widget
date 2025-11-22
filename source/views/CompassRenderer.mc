@@ -4,6 +4,7 @@ import Toybox.Position;
 import Toybox.Time;
 import Toybox.WatchUi;
 import Toybox.Lang;
+import Toybox.Lang;
 
 (:glance)
 class CompassRenderer {
@@ -13,27 +14,31 @@ class CompassRenderer {
   var lastSunUpdate as Number = 0;
   var compassHeading as Float = 0.0f;
   var updateLiveSun as Boolean = true;
+  var isGlance as Boolean = false;
 
-  function initialize(overlayBitmap as BitmapResource) {
+  function initialize(overlayBitmap as BitmapResource, isGlance as Boolean) {
     self.overlayBitmap = overlayBitmap;
+    self.isGlance = isGlance;
+    updateLiveSun = !isGlance;
   }
 
-  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, showSolarAngle as Boolean, showCardinals as Boolean, sunRadius as Number) as Void {
+  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
     compassHeading = heading;
     drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius, updateLiveSun);
-    drawCompassFace(dc, centerX, centerY, radius, showCardinals);
-    if (showSolarAngle) {
+    drawCompassFace(dc, centerX, centerY, radius);
+    if (!isGlance) {
       drawSunAngle(dc, model, centerX, centerY);
     }
   }
 
-  function setUpdateLiveSun(shouldUpdate as Boolean) as Void {
-    updateLiveSun = shouldUpdate;
-  }
-
-  private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number, showCardinals as Boolean) as Void {
+  private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
     dc.setPenWidth(2);
     dc.drawCircle(centerX, centerY, radius);
+    drawNorthIndicator(dc, centerX, centerY, radius);
+
+    if (isGlance) {
+      return;
+    }
 
     var tickStep = 90;
     for (var angle = 0; angle < 360; angle += tickStep) {
@@ -41,14 +46,14 @@ class CompassRenderer {
       var outerPoint = getPointAtAngle(centerX, centerY, radius, displayAngle);
       var innerRadius = radius - 14;
       var innerPoint = getPointAtAngle(centerX, centerY, innerRadius, displayAngle);
-      dc.setPenWidth(2);
-      dc.drawLine(innerPoint[0], innerPoint[1], outerPoint[0], outerPoint[1]);
-
-      if (showCardinals) {
-        var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
-        var label = getCardinalLabel(angle);
-        dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+      if (angle != 0) {
+        dc.setPenWidth(2);
+        dc.drawLine(innerPoint[0], innerPoint[1], outerPoint[0], outerPoint[1]);
       }
+
+      var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
+      var label = getCardinalLabel(angle);
+      dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
   }
 
@@ -87,6 +92,22 @@ class CompassRenderer {
     dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
   }
 
+  private function drawNorthIndicator(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
+    var angle = relativeAngle(0);
+    var tipRadius = isGlance ? (radius - 6) : (radius - 12);
+    var baseRadius = radius;
+    var baseOffsetDeg = 10;
+    var tip = getPointAtAngle(centerX, centerY, tipRadius, angle);
+    var baseLeft = getPointAtAngle(centerX, centerY, baseRadius, angle + baseOffsetDeg);
+    var baseRight = getPointAtAngle(centerX, centerY, baseRadius, angle - baseOffsetDeg);
+    var polygon = [
+      [tip[0], tip[1]],
+      [baseLeft[0], baseLeft[1]],
+      [baseRight[0], baseRight[1]]
+    ];
+    dc.fillPolygon(polygon);
+  }
+
   private function relativeAngle(angle as Float or Number) as Float {
     return normalizeAngle(angle - compassHeading);
   }
@@ -99,11 +120,11 @@ class CompassRenderer {
     return normalized.toFloat();
   }
 
-  private function getPointAtAngle(centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Array<Number> {
+  private function getPointAtAngle(centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Array<Numeric> {
     var radians = Math.toRadians(angle);
     var x = centerX + radius * Math.sin(radians);
     var y = centerY - radius * Math.cos(radians);
-    return [Math.round(x).toNumber(), Math.round(y).toNumber()];
+    return [Math.round(x), Math.round(y)];
   }
 
   private function getCardinalLabel(angle as Number) as String {

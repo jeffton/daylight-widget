@@ -21,7 +21,7 @@ class SunView extends WatchUi.View {
     self.compassModel = compassModel;
     self.yearModel = yearModel;
     bitmaps = new Bitmaps();
-    compassRenderer = new CompassRenderer(bitmaps.ditherLarge.getBitmap());
+    compassRenderer = new CompassRenderer(bitmaps.ditherLarge.getBitmap(), false);
     yearCircleRenderer = new YearCircleRenderer(bitmaps);
   }
 
@@ -48,7 +48,7 @@ class SunView extends WatchUi.View {
     var compassX = 67;
     var compassY = 110;
     var compassRadius = 60;
-    compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius, true, true, 8);
+    compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius, 8);
 
     drawDayLengthText(dc);
     drawDayLengthBar(dc);

@@ -13,8 +13,7 @@ class SunGlanceView extends WatchUi.GlanceView {
   function initialize() {
     GlanceView.initialize();
     overlayBitmap = WatchUi.loadResource(Rez.Drawables.dither);
-    compassRenderer = new CompassRenderer(overlayBitmap);
-    compassRenderer.setUpdateLiveSun(false);
+    compassRenderer = new CompassRenderer(overlayBitmap, true);
   }
 
   function onLayout(dc as Dc) as Void {}
@@ -64,7 +63,7 @@ class SunGlanceView extends WatchUi.GlanceView {
     var radius = compassRadius(dc);
     var centerX = radius + margin;
     var centerY = Math.floor(height / 2).toNumber();
-    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius, false, false, 5);
+    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius, 5);
   }
 
   private function compassRadius(dc as Dc) as Number {
