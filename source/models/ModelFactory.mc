@@ -173,7 +173,7 @@ class ModelFactory {
     return days;
   }
 
-  private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<Lang.Dictionary> {
+  private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<DayLengthSample> {
     var samples = [];
     var dayIndex = 1;
     while (dayIndex <= daysInYear) {
@@ -181,30 +181,27 @@ class ModelFactory {
       dayIndex += 10;
     }
 
-    if (samples.size() == 0 || samples[samples.size() - 1]["day"] != daysInYear) {
+    if (samples.size() == 0 || samples[samples.size() - 1].day != daysInYear) {
       addDayLengthSample(samples, startOfYear, here, daysInYear);
     }
 
     return samples;
   }
 
-  private static function addDayLengthSample(samples as Array<Lang.Dictionary>, startOfYear as Moment, here, dayOfYear as Number) as Void {
+  private static function addDayLengthSample(samples as Array<DayLengthSample>, startOfYear as Moment, here, dayOfYear as Number) as Void {
     var sample = buildDayLengthSample(startOfYear, here, dayOfYear);
     if (sample != null) {
       samples.add(sample);
     }
   }
 
-  private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as Lang.Dictionary? {
+  private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as DayLengthSample? {
     var dayMoment = startOfYear.add(new Time.Duration((dayOfYear - 1) * Gregorian.SECONDS_PER_DAY));
     var daylightDuration = calculateDaylightDurationForMoment(here, dayMoment);
     if (daylightDuration == null) {
       return null;
     }
-    return {
-      "day" => dayOfYear,
-      "duration" => daylightDuration
-    };
+    return new DayLengthSample(dayOfYear, daylightDuration);
   }
 
   private static function calculateDaylightDurationForMoment(here, moment as Moment) as Time.Duration? {

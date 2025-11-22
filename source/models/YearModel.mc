@@ -11,5 +11,5 @@ class YearModel {
   var longestDayDuration as Time.Duration = new Time.Duration(0);
   var currentDayDuration as Time.Duration = new Time.Duration(0);
   var monthStartDays as Array<Number> = [];
-  var dayLengthSamples as Array<Lang.Dictionary> = [];
+  var dayLengthSamples as Array<DayLengthSample> = [];
 }

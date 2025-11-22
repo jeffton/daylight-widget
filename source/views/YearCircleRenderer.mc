@@ -34,8 +34,8 @@ class YearCircleRenderer {
     var polygonPoints = [];
     for (var idx = 0; idx < samples.size(); idx++) {
       var sample = samples[idx];
-      var dayValue = sample["day"];
-      var duration = sample["duration"] as Time.Duration;
+      var dayValue = sample.day;
+      var duration = sample.duration;
       var durationValue = duration.value();
       var ratio = durationValue.toFloat() / maxDuration.toFloat();
       if (ratio < 0) {
