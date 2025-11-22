@@ -14,6 +14,7 @@ class SunGlanceView extends WatchUi.GlanceView {
     GlanceView.initialize();
     overlayBitmap = WatchUi.loadResource(Rez.Drawables.dither);
     compassRenderer = new CompassRenderer(overlayBitmap);
+    compassRenderer.setUpdateLiveSun(false);
   }
 
   function onLayout(dc as Dc) as Void {}

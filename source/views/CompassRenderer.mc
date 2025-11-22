@@ -12,6 +12,7 @@ class CompassRenderer {
   var liveSunAzimuth as Float?;
   var lastSunUpdate as Number = 0;
   var compassHeading as Float = 0.0f;
+  var updateLiveSun as Boolean = true;
 
   function initialize(overlayBitmap as BitmapResource) {
     self.overlayBitmap = overlayBitmap;
@@ -19,11 +20,15 @@ class CompassRenderer {
 
   function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, showSolarAngle as Boolean, showCardinals as Boolean, sunRadius as Number) as Void {
     compassHeading = heading;
-    drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius);
+    drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius, updateLiveSun);
     drawCompassFace(dc, centerX, centerY, radius, showCardinals);
     if (showSolarAngle) {
       drawSunAngle(dc, model, centerX, centerY);
     }
+  }
+
+  function setUpdateLiveSun(shouldUpdate as Boolean) as Void {
+    updateLiveSun = shouldUpdate;
   }
 
   private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number, showCardinals as Boolean) as Void {
@@ -47,9 +52,11 @@ class CompassRenderer {
     }
   }
 
-  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
+  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number, updateLiveSun as Boolean) as Void {
     var isClockwise = (model.azimuthDirection == "clockwise");
-    ensureLiveSunAzimuth();
+    if (updateLiveSun) {
+      ensureLiveSunAzimuth();
+    }
     var activeAzimuth = model.currentSunAzimuth;
     if (liveSunAzimuth != null) {
       activeAzimuth = liveSunAzimuth;
