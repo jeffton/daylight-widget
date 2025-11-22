@@ -81,7 +81,7 @@ class YearCircleRenderer {
         [Math.round(p2X), Math.round(p2Y)]
     ]);
 
-    dc.fillCircle(x, y, radius / 12);
+    dc.fillCircle(x, y, radius / 6);
   }
 
   private function drawMonthIndicators(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) {
