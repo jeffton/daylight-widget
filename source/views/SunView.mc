@@ -7,7 +7,8 @@ import Toybox.WatchUi;
 
 class SunView extends WatchUi.View {
 
-  var model as Model?;
+  var compassModel as CompassModel?;
+  var yearModel as YearModel?;
   var compassHeading as Float = 0.0f;
   var hasHeading as Boolean = false;
   var headingTimer as Timer.Timer?;
@@ -15,9 +16,10 @@ class SunView extends WatchUi.View {
   var compassRenderer as CompassRenderer;
   var yearCircleRenderer as YearCircleRenderer;
 
-  function initialize(model as Model?) {
+  function initialize(compassModel as CompassModel?, yearModel as YearModel?) {
     View.initialize();
-    self.model = model;
+    self.compassModel = compassModel;
+    self.yearModel = yearModel;
     bitmaps = new Bitmaps();
     compassRenderer = new CompassRenderer(bitmaps);
     yearCircleRenderer = new YearCircleRenderer(bitmaps);
@@ -38,7 +40,7 @@ class SunView extends WatchUi.View {
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
 
-    if (model == null) {
+    if (compassModel == null || yearModel == null) {
       drawNoDataMessage(dc);
       return;
     }
@@ -46,11 +48,11 @@ class SunView extends WatchUi.View {
     var compassX = 67;
     var compassY = 110;
     var compassRadius = 60;
-    compassRenderer.draw(dc, model, compassHeading, compassX, compassY, compassRadius);
+    compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius);
 
     drawDayLengthText(dc);
     drawDayLengthBar(dc);
-    yearCircleRenderer.draw(dc, model);
+    yearCircleRenderer.draw(dc, yearModel);
   }
 
   private function drawNoDataMessage(dc as Dc) as Void {
@@ -108,8 +110,8 @@ class SunView extends WatchUi.View {
   private function drawDayLengthText(dc as Dc) {
     var x = 64;
     var y = 2;
-    dc.drawText(x, y, Graphics.FONT_MEDIUM, model.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
-    dc.drawText(x - 6, y + 22, Graphics.FONT_SMALL, model.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x, y, Graphics.FONT_MEDIUM, compassModel.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
+    dc.drawText(x - 6, y + 22, Graphics.FONT_SMALL, compassModel.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
   }
 
   private function drawDayLengthBar(dc as Dc) {
@@ -119,9 +121,9 @@ class SunView extends WatchUi.View {
     var height = 70;
     dc.setPenWidth(2);
     dc.drawRectangle(x, y, width, height);
-    var currentDuration = model.currentDayDuration.value();
-    var minDuration = model.shortestDayDuration.value();
-    var maxDuration = model.longestDayDuration.value();
+    var currentDuration = compassModel.currentDayDuration.value();
+    var minDuration = yearModel.shortestDayDuration.value();
+    var maxDuration = yearModel.longestDayDuration.value();
     var spanDuration = maxDuration - minDuration;
     if (spanDuration <= 0) {
       return;

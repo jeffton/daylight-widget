@@ -12,7 +12,7 @@ class YearCircleRenderer {
     self.bitmaps = bitmaps;
   }
 
-  function draw(dc as Dc, model as Model) as Void {
+  function draw(dc as Dc, model as YearModel) as Void {
     var subscreen = WatchUi.getSubscreen();
     var centerX = subscreen.x + subscreen.width / 2;
     var centerY = subscreen.y + subscreen.height / 2;
@@ -24,7 +24,7 @@ class YearCircleRenderer {
     drawNeedleGauge(dc, centerX, centerY, radius, angle);
   }
 
-  private function drawDayLengthChart(dc as Dc, model as Model, x as Number, y as Number, radius as Number) {
+  private function drawDayLengthChart(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) {
     var samples = model.dayLengthSamples;
     var maxDuration = model.longestDayDuration.value();
     if (samples.size() == 0 || maxDuration <= 0) {
@@ -84,7 +84,7 @@ class YearCircleRenderer {
     dc.fillCircle(x, y, radius / 12);
   }
 
-  private function drawMonthIndicators(dc as Dc, model as Model, x as Number, y as Number, radius as Number) {
+  private function drawMonthIndicators(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) {
     var innerRadius = radius - 4;
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
@@ -101,7 +101,7 @@ class YearCircleRenderer {
     }
   }
 
-  private function getAngleForDay(model as Model, dayOfYear as Number) as Float {
+  private function getAngleForDay(model as YearModel, dayOfYear as Number) as Float {
     var daysInYear = model.daysInYear;
     var dayDiff = dayOfYear - model.longestDayOfYear;
     while (dayDiff < 0) {

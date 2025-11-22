@@ -2,6 +2,7 @@ import Toybox.Math;
 import Toybox.Time;
 import Toybox.Lang;
 
+(:glance)
 class SolarCalculator {
 
   static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {

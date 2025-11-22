@@ -2,6 +2,7 @@ import Toybox.Time;
 import Toybox.Math;
 import Toybox.Lang;
 
+(:glance)
 class DayLengthFormatter {
 
   static function formatDayLengthChange(currentDuration as Time.Duration, previousDuration as Time.Duration?) as String {

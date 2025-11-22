@@ -4,11 +4,12 @@ import Toybox.WatchUi;
 
 (:glance)
 class YearWidgetApp extends Application.AppBase {
-  var model as Model?;
+  var compassModel as CompassModel?;
+  var yearModel as YearModel?;
 
   function initialize() {
     AppBase.initialize();
-    model = ModelFactory.buildModel();
+    loadModels();
   }
 
   // onStart() is called on application start up
@@ -19,19 +20,29 @@ class YearWidgetApp extends Application.AppBase {
 
   // Return the initial view of your application here
   function getInitialView() as [Views] or [Views, InputDelegates] {
-    ensureModel();
+    ensureModels();
 
-    return [new SunView(model)];
+    return [new SunView(compassModel, yearModel)];
   }
 
-  // function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
-  //   return [new SunGlanceView()];
-  // }
+  function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
+    return [new SunGlanceView()];
+  }
 
-  private function ensureModel() as Void {
-    if (model == null) {
-      model = ModelFactory.buildModel();
+  private function ensureModels() as Void {
+    if (compassModel != null && yearModel != null) {
+      return;
     }
+    loadModels();
+  }
+
+  private function loadModels() as Void {
+    var models = ModelFactory.buildModels();
+    if (models == null) {
+      return;
+    }
+    compassModel = models.compassModel;
+    yearModel = models.yearModel;
   }
 }
 

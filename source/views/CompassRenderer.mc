@@ -4,6 +4,7 @@ import Toybox.Math;
 import Toybox.Position;
 import Toybox.Time;
 
+(:glance)
 class CompassRenderer {
 
   var bitmaps as Bitmaps;
@@ -15,7 +16,7 @@ class CompassRenderer {
     self.bitmaps = bitmaps;
   }
 
-  function draw(dc as Dc, model as Model, heading as Float, centerX as Number, centerY as Number, radius as Number) as Void {
+  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number) as Void {
     compassHeading = heading;
     drawSunTrack(dc, model, centerX, centerY, radius - 6);
     drawCompassFace(dc, centerX, centerY, radius);
@@ -41,7 +42,7 @@ class CompassRenderer {
     }
   }
 
-  private function drawSunTrack(dc as Dc, model as Model, centerX as Number, centerY as Number, radius as Number) as Void {
+  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number) as Void {
     var isClockwise = (model.azimuthDirection == "clockwise");
     ensureLiveSunAzimuth();
     var activeAzimuth = model.currentSunAzimuth;
@@ -68,7 +69,7 @@ class CompassRenderer {
     dc.fillCircle(sunPoint[0], sunPoint[1], 8);
   }
 
-  private function drawSunAngle(dc as Dc, model as Model, centerX as Number, centerY as Number) as Void {
+  private function drawSunAngle(dc as Dc, model as CompassModel, centerX as Number, centerY as Number) as Void {
     var angle = Math.round(model.currentSolarAltitude).toNumber();
     var angleText = angle.toString() + "°";
     dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, angleText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);

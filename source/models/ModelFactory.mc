@@ -2,13 +2,23 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Position;
 import Toybox.Weather;
-import Toybox.Math;
 import Toybox.Lang;
 
-(:glance)
 class ModelFactory {
 
-  static function buildModel() as Model? {
+  static function buildModels() as AppModels? {
+    var baseData = buildBaseData();
+    if (baseData == null) {
+      return null;
+    }
+
+    var models = new AppModels();
+    models.compassModel = buildCompassModel(baseData);
+    models.yearModel = buildYearModel(baseData);
+    return models;
+  }
+
+  private static function buildBaseData() as BaseData? {
     var today = Time.today();
     var now = Time.now();
     var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
@@ -34,6 +44,9 @@ class ModelFactory {
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
     var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
+    if (previousDayDuration == null) {
+      previousDayDuration = currentDayDuration;
+    }
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
     var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
@@ -77,26 +90,54 @@ class ModelFactory {
     var currentSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle).toNumber();
     var azimuthDirection = getAzimuthDirection(latitude);
 
-    var model = new Model();
-    model.shortestDayOfYear = shortestDayOfYear;
-    model.longestDayOfYear = longestDayOfYear;
-    model.currentDayOfYear = currentDayOfYear;
-    model.daysInYear = daysInYear;
-    model.shortestDayDuration = shortestDayDuration;
-    model.longestDayDuration = longestDayDuration;
-    model.currentDayDuration = currentDayDuration;
-    model.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
-    model.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
-    model.currentSunAzimuth = currentSunAzimuth;
-    model.currentSolarAltitude = solarPosition["altitude"];
-    model.maxSolarAltitude = solarPosition["maxAltitude"];
-    model.minSunAzimuth = sunTrack["sunrise"];
-    model.maxSunAzimuth = sunTrack["sunset"];
-    model.azimuthDirection = azimuthDirection;
-    model.monthStartDays = getMonthStartDays(year);
-    model.dayLengthSamples = getDayLengthSamples(startOfYear, here, daysInYear);
+    var baseData = new BaseData();
+    baseData.year = year;
+    baseData.location = here;
+    baseData.latitude = latitude;
+    baseData.currentDayOfYear = currentDayOfYear;
+    baseData.daysInYear = daysInYear;
+    baseData.startOfYear = startOfYear;
+    baseData.currentDayDuration = currentDayDuration;
+    baseData.previousDayDuration = previousDayDuration;
+    baseData.shortestDayDuration = shortestDayDuration;
+    baseData.longestDayDuration = longestDayDuration;
+    baseData.shortestDayOfYear = shortestDayOfYear;
+    baseData.longestDayOfYear = longestDayOfYear;
+    baseData.sunTrack = sunTrack;
+    baseData.currentSunAzimuth = currentSunAzimuth;
+    baseData.azimuthDirection = azimuthDirection;
+    baseData.solarPosition = solarPosition;
 
-    return model;
+    return baseData;
+  }
+
+  private static function buildCompassModel(baseData as BaseData) as CompassModel {
+    var compassModel = new CompassModel();
+    var currentDayDuration = baseData.currentDayDuration;
+    var previousDayDuration = baseData.previousDayDuration;
+    compassModel.currentDayDuration = currentDayDuration;
+    compassModel.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
+    compassModel.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
+    compassModel.minSunAzimuth = baseData.sunTrack["sunrise"];
+    compassModel.maxSunAzimuth = baseData.sunTrack["sunset"];
+    compassModel.currentSunAzimuth = baseData.currentSunAzimuth;
+    compassModel.azimuthDirection = baseData.azimuthDirection;
+    compassModel.currentSolarAltitude = baseData.solarPosition["altitude"];
+    return compassModel;
+  }
+
+  private static function buildYearModel(baseData as BaseData) as YearModel {
+    var yearModel = new YearModel();
+    yearModel.shortestDayOfYear = baseData.shortestDayOfYear;
+    yearModel.longestDayOfYear = baseData.longestDayOfYear;
+    yearModel.currentDayOfYear = baseData.currentDayOfYear;
+    yearModel.daysInYear = baseData.daysInYear;
+    yearModel.shortestDayDuration = baseData.shortestDayDuration;
+    yearModel.longestDayDuration = baseData.longestDayDuration;
+    yearModel.currentDayDuration = baseData.currentDayDuration;
+    yearModel.monthStartDays = getMonthStartDays(baseData.year);
+    yearModel.dayLengthSamples = getDayLengthSamples(baseData.startOfYear, baseData.location, baseData.daysInYear);
+    return yearModel;
   }
 
   private static function getSolsticeDayIndices(year as Number) as Array<Number> {
