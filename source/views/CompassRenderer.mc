@@ -16,14 +16,16 @@ class CompassRenderer {
     self.bitmaps = bitmaps;
   }
 
-  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number) as Void {
+  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, showSolarAngle as Boolean, showCardinals as Boolean) as Void {
     compassHeading = heading;
     drawSunTrack(dc, model, centerX, centerY, radius - 6);
-    drawCompassFace(dc, centerX, centerY, radius);
-    drawSunAngle(dc, model, centerX, centerY);
+    drawCompassFace(dc, centerX, centerY, radius, showCardinals);
+    if (showSolarAngle) {
+      drawSunAngle(dc, model, centerX, centerY);
+    }
   }
 
-  private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number) as Void {
+  private function drawCompassFace(dc as Dc, centerX as Number, centerY as Number, radius as Number, showCardinals as Boolean) as Void {
     dc.setPenWidth(2);
     dc.drawCircle(centerX, centerY, radius);
 
@@ -36,9 +38,11 @@ class CompassRenderer {
       dc.setPenWidth(2);
       dc.drawLine(innerPoint[0], innerPoint[1], outerPoint[0], outerPoint[1]);
 
-      var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
-      var label = getCardinalLabel(angle);
-      dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+      if (showCardinals) {
+        var labelPoint = getPointAtAngle(centerX, centerY, radius - 26, displayAngle);
+        var label = getCardinalLabel(angle);
+        dc.drawText(labelPoint[0], labelPoint[1], Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+      }
     }
   }
 

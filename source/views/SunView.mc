@@ -48,7 +48,7 @@ class SunView extends WatchUi.View {
     var compassX = 67;
     var compassY = 110;
     var compassRadius = 60;
-    compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius);
+    compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius, true, true);
 
     drawDayLengthText(dc);
     drawDayLengthBar(dc);

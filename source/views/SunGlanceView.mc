@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.WatchUi;
 import Toybox.Math;
+import Toybox.Lang;
 
 (:glance)
 class SunGlanceView extends WatchUi.GlanceView {
@@ -33,8 +34,8 @@ class SunGlanceView extends WatchUi.GlanceView {
       return;
     }
 
-    drawDayLengthText(dc);
     drawCompass(dc);
+    drawDayLengthText(dc);
   }
 
   function onHide() as Void {}
@@ -51,15 +52,25 @@ class SunGlanceView extends WatchUi.GlanceView {
     var changeFont = Graphics.FONT_TINY;
     var textHeight = dc.getFontHeight(dayLengthFont) + dc.getFontHeight(changeFont) + 2;
     var startY = Math.floor((dc.getHeight() - textHeight) / 2).toNumber();
-    dc.drawText(margin, startY, dayLengthFont, compassModel.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_LEFT);
-    dc.drawText(margin, startY + dc.getFontHeight(dayLengthFont) + 2, changeFont, compassModel.dayLengthChange, Graphics.TEXT_JUSTIFY_LEFT);
+    var startX = dc.getWidth() - margin;
+    dc.drawText(startX, startY, dayLengthFont, compassModel.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_RIGHT);
+    dc.drawText(startX, startY + dc.getFontHeight(dayLengthFont) + 2, changeFont, compassModel.dayLengthChange, Graphics.TEXT_JUSTIFY_RIGHT);
   }
 
   private function drawCompass(dc as Dc) as Void {
     var margin = 6;
     var height = dc.getHeight();
+    var radius = compassRadius(dc);
+    var centerX = radius + margin;
+    var centerY = Math.floor(height / 2).toNumber();
+    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius, false, false);
+  }
+
+  private function compassRadius(dc as Dc) as Number {
+    var margin = 6;
+    var height = dc.getHeight();
     var width = dc.getWidth();
-    var maxRadius = Math.floor((width - margin * 2) / 3).toNumber();
+    var maxRadius = Math.floor((width / 2 - margin * 2)).toNumber();
     var radius = Math.floor(height / 2 - margin).toNumber();
     if (radius > maxRadius) {
       radius = maxRadius;
@@ -67,9 +78,7 @@ class SunGlanceView extends WatchUi.GlanceView {
     if (radius < 18) {
       radius = 18;
     }
-    var centerX = width - radius - margin;
-    var centerY = Math.floor(height / 2).toNumber();
-    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius);
+    return radius;
   }
 
   private function drawNoDataMessage(dc as Dc) as Void {
