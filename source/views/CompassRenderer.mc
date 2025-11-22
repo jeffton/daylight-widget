@@ -7,18 +7,18 @@ import Toybox.Time;
 (:glance)
 class CompassRenderer {
 
-  var bitmaps as Bitmaps;
+  var overlayBitmap as LazyBitmap;
   var liveSunAzimuth as Float?;
   var lastSunUpdate as Number = 0;
   var compassHeading as Float = 0.0f;
 
-  function initialize(bitmaps as Bitmaps) {
-    self.bitmaps = bitmaps;
+  function initialize(overlayBitmap as LazyBitmap) {
+    self.overlayBitmap = overlayBitmap;
   }
 
-  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, showSolarAngle as Boolean, showCardinals as Boolean) as Void {
+  function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, showSolarAngle as Boolean, showCardinals as Boolean, sunRadius as Number) as Void {
     compassHeading = heading;
-    drawSunTrack(dc, model, centerX, centerY, radius - 6);
+    drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius);
     drawCompassFace(dc, centerX, centerY, radius, showCardinals);
     if (showSolarAngle) {
       drawSunAngle(dc, model, centerX, centerY);
@@ -46,7 +46,7 @@ class CompassRenderer {
     }
   }
 
-  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number) as Void {
+  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
     var isClockwise = (model.azimuthDirection == "clockwise");
     ensureLiveSunAzimuth();
     var activeAzimuth = model.currentSunAzimuth;
@@ -65,12 +65,12 @@ class CompassRenderer {
       var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
-      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, bitmaps.ditherLarge.getBitmap());
+      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, overlayBitmap.getBitmap());
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     var sunPoint = getPointAtAngle(centerX, centerY, radius, currentAngle);
-    dc.fillCircle(sunPoint[0], sunPoint[1], 8);
+    dc.fillCircle(sunPoint[0], sunPoint[1], sunRadius);
   }
 
   private function drawSunAngle(dc as Dc, model as CompassModel, centerX as Number, centerY as Number) as Void {

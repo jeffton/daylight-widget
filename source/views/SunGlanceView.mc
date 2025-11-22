@@ -7,13 +7,13 @@ import Toybox.Lang;
 class SunGlanceView extends WatchUi.GlanceView {
 
   var compassModel as CompassModel?;
-  var bitmaps as Bitmaps;
+  var overlayBitmap as LazyBitmap;
   var compassRenderer as CompassRenderer;
 
   function initialize() {
     GlanceView.initialize();
-    bitmaps = new Bitmaps();
-    compassRenderer = new CompassRenderer(bitmaps);
+    overlayBitmap = new LazyBitmap(Rez.Drawables.dither);
+    compassRenderer = new CompassRenderer(overlayBitmap);
   }
 
   function onLayout(dc as Dc) as Void {}
@@ -63,7 +63,7 @@ class SunGlanceView extends WatchUi.GlanceView {
     var radius = compassRadius(dc);
     var centerX = radius + margin;
     var centerY = Math.floor(height / 2).toNumber();
-    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius, false, false);
+    compassRenderer.draw(dc, compassModel, 0.0f, centerX, centerY, radius, false, false, 5);
   }
 
   private function compassRadius(dc as Dc) as Number {
