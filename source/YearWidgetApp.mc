@@ -36,9 +36,6 @@ class YearWidgetApp extends Application.AppBase {
   }
 
   private function ensureModels() as Void {
-    if (isGlanceMode) {
-      return;
-    }
     if (compassModel != null && yearModel != null) {
       return;
     }
