@@ -25,7 +25,7 @@ class YearWidgetApp extends Application.AppBase {
   }
 
   // function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
-  //   return [new YearGlanceView()];
+  //   return [new SunGlanceView()];
   // }
 
   private function ensureModel() as Void {

@@ -2,7 +2,7 @@ import Toybox.Graphics;
 import Toybox.WatchUi;
 
 (:glance)
-class YearGlanceView extends WatchUi.GlanceView {
+class SunGlanceView extends WatchUi.GlanceView {
   function initialize() {
     GlanceView.initialize();
   }
