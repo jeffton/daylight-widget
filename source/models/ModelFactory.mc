@@ -178,7 +178,7 @@ class ModelFactory {
     var dayIndex = 1;
     while (dayIndex <= daysInYear) {
       addDayLengthSample(samples, startOfYear, here, dayIndex);
-      dayIndex += 10;
+      dayIndex += 15;
     }
 
     if (samples.size() == 0 || samples[samples.size() - 1].day != daysInYear) {
