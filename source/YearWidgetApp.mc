@@ -26,9 +26,6 @@ class YearWidgetApp extends Application.AppBase {
 
   // Return the initial view of your application here
   function getInitialView() as [Views] or [Views, InputDelegates] {
-    if (isGlanceMode) {
-      return [new SunGlanceView()];
-    }
     ensureModels();
 
     return [new SunView(compassModel, yearModel)];
