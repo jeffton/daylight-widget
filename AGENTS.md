@@ -2,10 +2,10 @@ This is a Garmin widget built for the Instinct 2 (monochrome display, 176x176 pi
 
 Do not make null checks for variables that aren't nullable. Don't make arguments and variables nullable unless they must be.
 
-Be careful with number types and note the difference between Number, Numeric and Float. Don't convert unless we have to.
+Be careful with number types and note the difference between Number, Numeric and Float. Don't convert unless we have to. Especially note that calling toNumber() on a float floors it, so avoid that.
 
 Always check the Garmin ConnectIQ API docs for involved classes and methods. Sometimes things are surprising.
-https://developer.garmin.com/connect-iq/api-docs/
+Docs are located here: /Users/dt/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-8.2.3-2025-08-11-cac5b3b21/doc/
 
 Build command is given below. Build after all changes.
 
