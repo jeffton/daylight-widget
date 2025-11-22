@@ -1,7 +1,5 @@
 import Toybox.Graphics;
 import Toybox.Math;
-import Toybox.Position;
-import Toybox.Time;
 import Toybox.WatchUi;
 import Toybox.Lang;
 import Toybox.Lang;
@@ -10,21 +8,17 @@ import Toybox.Lang;
 class CompassRenderer {
 
   var overlayBitmap as BitmapResource;
-  var liveSunAzimuth as Float?;
-  var lastSunUpdate as Number = 0;
   var compassHeading as Float = 0.0f;
-  var updateLiveSun as Boolean = true;
   var isGlance as Boolean = false;
 
   function initialize(overlayBitmap as BitmapResource, isGlance as Boolean) {
     self.overlayBitmap = overlayBitmap;
     self.isGlance = isGlance;
-    updateLiveSun = !isGlance;
   }
 
   function draw(dc as Dc, model as CompassModel, heading as Float, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
     compassHeading = heading;
-    drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius, updateLiveSun);
+    drawSunTrack(dc, model, centerX, centerY, radius - 6, sunRadius);
     drawCompassFace(dc, centerX, centerY, radius);
     if (!isGlance) {
       drawSunAngle(dc, model, centerX, centerY);
@@ -57,15 +51,9 @@ class CompassRenderer {
     }
   }
 
-  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number, updateLiveSun as Boolean) as Void {
+  private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
     var isClockwise = (model.azimuthDirection == "clockwise");
-    if (updateLiveSun) {
-      ensureLiveSunAzimuth();
-    }
     var activeAzimuth = model.currentSunAzimuth;
-    if (liveSunAzimuth != null) {
-      activeAzimuth = liveSunAzimuth;
-    }
     var minAngle = relativeAngle(model.minSunAzimuth);
     var maxAngle = relativeAngle(model.maxSunAzimuth);
     var currentAngle = relativeAngle(activeAzimuth);
@@ -136,26 +124,5 @@ class CompassRenderer {
       return "S";
     }
     return "W";
-  }
-
-  private function ensureLiveSunAzimuth() as Void {
-    var now = Time.now();
-    var nowSeconds = now.value();
-    if (liveSunAzimuth != null && nowSeconds - lastSunUpdate < 60) {
-      return;
-    }
-
-    var positionInfo = Position.getInfo();
-    if (positionInfo.position == null) {
-      return;
-    }
-    var latLon = positionInfo.position.toDegrees();
-    var latitude = latLon[0].toFloat();
-    var longitude = latLon[1].toFloat();
-    var solarPosition = SolarCalculator.calculateSolarPosition(now, latitude, longitude);
-    var declination = solarPosition.declination;
-    var hourAngle = solarPosition.hourAngle;
-    liveSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle).toFloat();
-    lastSunUpdate = nowSeconds;
   }
 }
