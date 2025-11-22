@@ -174,7 +174,7 @@ class ModelFactory {
   }
 
   private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<DayLengthSample> {
-    var samples = [];
+    var samples = [] as Array<DayLengthSample>;
     var dayIndex = 1;
     while (dayIndex <= daysInYear) {
       addDayLengthSample(samples, startOfYear, here, dayIndex);
