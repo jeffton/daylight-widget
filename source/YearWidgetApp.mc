@@ -1,15 +1,21 @@
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.System;
 
 (:glance)
 class YearWidgetApp extends Application.AppBase {
   var compassModel as CompassModel?;
   var yearModel as YearModel?;
+  var isGlanceMode as Boolean = false;
 
   function initialize() {
     AppBase.initialize();
-    loadModels();
+    var deviceSettings = System.getDeviceSettings();
+    isGlanceMode = deviceSettings.isGlanceModeEnabled;
+    if (!isGlanceMode) {
+      loadModels();
+    }
   }
 
   // onStart() is called on application start up
@@ -20,6 +26,9 @@ class YearWidgetApp extends Application.AppBase {
 
   // Return the initial view of your application here
   function getInitialView() as [Views] or [Views, InputDelegates] {
+    if (isGlanceMode) {
+      return [new SunGlanceView()];
+    }
     ensureModels();
 
     return [new SunView(compassModel, yearModel)];
@@ -30,6 +39,9 @@ class YearWidgetApp extends Application.AppBase {
   }
 
   private function ensureModels() as Void {
+    if (isGlanceMode) {
+      return;
+    }
     if (compassModel != null && yearModel != null) {
       return;
     }

@@ -41,7 +41,7 @@ class SunGlanceView extends WatchUi.GlanceView {
 
   private function ensureModel() as Void {
     if (compassModel == null) {
-      compassModel = CompassModelFactory.buildModel();
+      compassModel = GlanceModelFactory.buildCompassModel();
     }
   }
 
