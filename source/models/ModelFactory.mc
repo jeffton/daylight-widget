@@ -35,17 +35,15 @@ class ModelFactory {
     var latitude = latLon[0].toFloat();
     var longitude = latLon[1].toFloat();
 
-    var sunriseToday = Weather.getSunrise(here, today);
-    var sunsetToday = Weather.getSunset(here, today);
-    if (sunriseToday == null || sunsetToday == null) {
+    var currentDayDuration = calculateDaylightDurationForMoment(here, today);
+    if (currentDayDuration == null) {
       return null;
     }
-    var currentDayDuration = getDaylightDuration(sunriseToday, sunsetToday);
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
     var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
     if (previousDayDuration == null) {
-      previousDayDuration = currentDayDuration;
+      return null;
     }
 
     var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;

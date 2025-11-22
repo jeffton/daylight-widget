@@ -7,12 +7,12 @@ import Toybox.Lang;
 (:glance)
 class CompassRenderer {
 
-  var overlayBitmap as BitmapResource;
+  var ditherBitmap as BitmapResource;
   var compassHeading as Float = 0.0f;
   var isGlance as Boolean = false;
 
-  function initialize(overlayBitmap as BitmapResource, isGlance as Boolean) {
-    self.overlayBitmap = overlayBitmap;
+  function initialize(ditherBitmap as BitmapResource, isGlance as Boolean) {
+    self.ditherBitmap = ditherBitmap;
     self.isGlance = isGlance;
   }
 
@@ -66,7 +66,7 @@ class CompassRenderer {
       var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
-      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, overlayBitmap);
+      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, ditherBitmap);
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
