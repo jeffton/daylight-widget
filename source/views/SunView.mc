@@ -21,7 +21,7 @@ class SunView extends WatchUi.View {
     self.compassModel = compassModel;
     self.yearModel = yearModel;
     bitmaps = new Bitmaps();
-    compassRenderer = new CompassRenderer(bitmaps.ditherLarge);
+    compassRenderer = new CompassRenderer(bitmaps.ditherLarge.getBitmap());
     yearCircleRenderer = new YearCircleRenderer(bitmaps);
   }
 

@@ -1,7 +1,6 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:glance)
 class LazyBitmap {
   var resourceId as ResourceId;
   var bitmap as BitmapResource?;

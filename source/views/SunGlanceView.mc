@@ -7,12 +7,12 @@ import Toybox.Lang;
 class SunGlanceView extends WatchUi.GlanceView {
 
   var compassModel as CompassModel?;
-  var overlayBitmap as LazyBitmap;
+  var overlayBitmap as BitmapResource;
   var compassRenderer as CompassRenderer;
 
   function initialize() {
     GlanceView.initialize();
-    overlayBitmap = new LazyBitmap(Rez.Drawables.dither);
+    overlayBitmap = WatchUi.loadResource(Rez.Drawables.dither);
     compassRenderer = new CompassRenderer(overlayBitmap);
   }
 
@@ -42,7 +42,7 @@ class SunGlanceView extends WatchUi.GlanceView {
 
   private function ensureModel() as Void {
     if (compassModel == null) {
-      compassModel = GlanceModelFactory.buildCompassModel();
+      compassModel = CompassModelFactory.buildModel();
     }
   }
 

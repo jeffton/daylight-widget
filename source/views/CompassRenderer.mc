@@ -3,16 +3,17 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
 import Toybox.Time;
+import Toybox.WatchUi;
 
 (:glance)
 class CompassRenderer {
 
-  var overlayBitmap as LazyBitmap;
+  var overlayBitmap as BitmapResource;
   var liveSunAzimuth as Float?;
   var lastSunUpdate as Number = 0;
   var compassHeading as Float = 0.0f;
 
-  function initialize(overlayBitmap as LazyBitmap) {
+  function initialize(overlayBitmap as BitmapResource) {
     self.overlayBitmap = overlayBitmap;
   }
 
@@ -65,7 +66,7 @@ class CompassRenderer {
       var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
-      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, overlayBitmap.getBitmap());
+      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, overlayBitmap);
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
