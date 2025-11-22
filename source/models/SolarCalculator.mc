@@ -3,9 +3,35 @@ import Toybox.Time;
 import Toybox.Lang;
 
 (:glance)
+class SolarPosition {
+  var altitude as Float;
+  var maxAltitude as Float;
+  var declination as Float;
+  var hourAngle as Float;
+
+  function initialize(altitude as Float, maxAltitude as Float, declination as Float, hourAngle as Float) {
+    self.altitude = altitude;
+    self.maxAltitude = maxAltitude;
+    self.declination = declination;
+    self.hourAngle = hourAngle;
+  }
+}
+
+(:glance)
+class SunTrack {
+  var sunrise as Float;
+  var sunset as Float;
+
+  function initialize(sunrise as Float, sunset as Float) {
+    self.sunrise = sunrise;
+    self.sunset = sunset;
+  }
+}
+
+(:glance)
 class SolarCalculator {
 
-  static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as Lang.Dictionary {
+  static function calculateSolarPosition(moment as Moment, latitude as Float, longitude as Float) as SolarPosition {
     var jd = moment.value() / 86400.0 + 2440587.5;
     var T = (jd - 2451545.0) / 36525.0;
 
@@ -55,12 +81,7 @@ class SolarCalculator {
 
     var maxAltitude = 90.0 - absFloat(latitude - declination);
 
-    return {
-      "altitude" => altitude,
-      "maxAltitude" => maxAltitude,
-      "declination" => declination,
-      "hourAngle" => hourAngle
-    };
+    return new SolarPosition(altitude, maxAltitude, declination, hourAngle);
   }
 
   static function calculateSunAzimuth(latitude as Float, declination as Float, hourAngle as Float) as Float {
@@ -70,7 +91,7 @@ class SolarCalculator {
     return hourAngleToAzimuth(haRad, latRad, decRad);
   }
 
-  static function calculateSunriseSunsetAzimuth(latitude as Float, declination as Float) as Lang.Dictionary {
+  static function calculateSunriseSunsetAzimuth(latitude as Float, declination as Float) as SunTrack {
     var latRad = Math.toRadians(latitude);
     var decRad = Math.toRadians(declination);
     var zenithRad = Math.toRadians(90.833);
@@ -78,10 +99,7 @@ class SolarCalculator {
 
     if (cosH0 > 1 || cosH0 < -1) {
       var az = calculateSunAzimuth(latitude, declination, 0.0);
-      return {
-        "sunrise" => az,
-        "sunset" => az
-      };
+      return new SunTrack(az, az);
     }
 
     var hourAngle = Math.acos(cosH0);
@@ -89,10 +107,7 @@ class SolarCalculator {
     var sunriseAz = calculateSunAzimuth(latitude, declination, -hourAngleDegrees);
     var sunsetAz = calculateSunAzimuth(latitude, declination, hourAngleDegrees);
 
-    return {
-      "sunrise" => sunriseAz,
-      "sunset" => sunsetAz
-    };
+    return new SunTrack(sunriseAz, sunsetAz);
   }
 
   private static function normalizeDegrees(value as Float) as Float {

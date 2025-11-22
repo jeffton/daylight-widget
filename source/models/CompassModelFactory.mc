@@ -35,19 +35,19 @@ class CompassModelFactory {
     }
 
     var solarPosition = SolarCalculator.calculateSolarPosition(now, latitude, longitude);
-    var declination = solarPosition["declination"].toFloat();
-    var hourAngle = solarPosition["hourAngle"].toFloat();
+    var declination = solarPosition.declination;
+    var hourAngle = solarPosition.hourAngle;
     var sunTrack = SolarCalculator.calculateSunriseSunsetAzimuth(latitude, declination);
-    var currentSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle).toNumber();
+    var currentSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle);
 
     var model = new CompassModel();
     model.currentDayDuration = currentDayDuration;
     model.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
     model.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
     model.currentSunAzimuth = currentSunAzimuth;
-    model.currentSolarAltitude = solarPosition["altitude"];
-    model.minSunAzimuth = sunTrack["sunrise"];
-    model.maxSunAzimuth = sunTrack["sunset"];
+    model.currentSolarAltitude = solarPosition.altitude;
+    model.minSunAzimuth = sunTrack.sunrise;
+    model.maxSunAzimuth = sunTrack.sunset;
     model.azimuthDirection = getAzimuthDirection(latitude);
 
     return model;

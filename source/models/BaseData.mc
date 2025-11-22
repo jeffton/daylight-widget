@@ -1,6 +1,6 @@
 import Toybox.Time;
-import Toybox.Lang;
 import Toybox.Position;
+import Toybox.Lang;
 
 class BaseData {
   var year as Number = 0;
@@ -15,8 +15,8 @@ class BaseData {
   var longestDayDuration as Time.Duration = new Time.Duration(0);
   var shortestDayOfYear as Number = 0;
   var longestDayOfYear as Number = 0;
-  var sunTrack as Lang.Dictionary = {};
-  var currentSunAzimuth as Number = 0;
+  var sunTrack as SunTrack = new SunTrack(0.0f, 0.0f);
+  var currentSunAzimuth as Float = 0.0f;
   var azimuthDirection as String = "";
-  var solarPosition as Lang.Dictionary = {};
+  var solarPosition as SolarPosition = new SolarPosition(0.0f, 0.0f, 0.0f, 0.0f);
 }

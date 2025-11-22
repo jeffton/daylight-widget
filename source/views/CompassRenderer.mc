@@ -1,9 +1,9 @@
 import Toybox.Graphics;
-import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Position;
 import Toybox.Time;
 import Toybox.WatchUi;
+import Toybox.Lang;
 
 (:glance)
 class CompassRenderer {
@@ -132,8 +132,8 @@ class CompassRenderer {
     var latitude = latLon[0].toFloat();
     var longitude = latLon[1].toFloat();
     var solarPosition = SolarCalculator.calculateSolarPosition(now, latitude, longitude);
-    var declination = solarPosition["declination"].toFloat();
-    var hourAngle = solarPosition["hourAngle"].toFloat();
+    var declination = solarPosition.declination;
+    var hourAngle = solarPosition.hourAngle;
     liveSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle).toFloat();
     lastSunUpdate = nowSeconds;
   }
