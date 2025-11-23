@@ -62,8 +62,8 @@ class CompassRenderer {
     if (minAngle != maxAngle) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.setPenWidth(40);
-      var startArcAngle = normalizeAngle(90 - minAngle);
-      var endArcAngle = normalizeAngle(90 - maxAngle);
+      var startArcAngle = Math.round(normalizeAngle(90 - minAngle));
+      var endArcAngle = Math.round(normalizeAngle(90 - maxAngle));
       var direction = isClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, ditherBitmap);
