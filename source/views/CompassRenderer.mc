@@ -52,7 +52,7 @@ class CompassRenderer {
   }
 
   private function drawSunTrack(dc as Dc, model as CompassModel, centerX as Number, centerY as Number, radius as Number, sunRadius as Number) as Void {
-    var isClockwise = (model.azimuthDirection == "clockwise");
+    var isClockwise = model.isAzimuthClockwise;
     var activeAzimuth = model.currentSunAzimuth;
     var minAngle = relativeAngle(model.minSunAzimuth);
     var maxAngle = relativeAngle(model.maxSunAzimuth);
@@ -64,7 +64,7 @@ class CompassRenderer {
       dc.setPenWidth(40);
       var startArcAngle = normalizeAngle(90 - minAngle);
       var endArcAngle = normalizeAngle(90 - maxAngle);
-      var direction = isClockwise ? Graphics.ARC_COUNTER_CLOCKWISE : Graphics.ARC_CLOCKWISE;
+      var direction = isClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, ditherBitmap);
     }

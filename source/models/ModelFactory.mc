@@ -103,7 +103,7 @@ class ModelFactory {
     baseData.longestDayOfYear = longestDayOfYear;
     baseData.sunTrack = sunTrack;
     baseData.currentSunAzimuth = currentSunAzimuth;
-    baseData.azimuthDirection = azimuthDirection;
+    baseData.isAzimuthClockwise = azimuthDirection;
     baseData.solarPosition = solarPosition;
 
     return baseData;
@@ -119,7 +119,7 @@ class ModelFactory {
     compassModel.minSunAzimuth = baseData.sunTrack.sunrise;
     compassModel.maxSunAzimuth = baseData.sunTrack.sunset;
     compassModel.currentSunAzimuth = baseData.currentSunAzimuth;
-    compassModel.azimuthDirection = baseData.azimuthDirection;
+    compassModel.isAzimuthClockwise = baseData.isAzimuthClockwise;
     compassModel.currentSolarAltitude = baseData.solarPosition.altitude;
     return compassModel;
   }
@@ -220,8 +220,8 @@ class ModelFactory {
     return sunset.subtract(sunrise);
   }
 
-  private static function getAzimuthDirection(latitude as Float) as String {
-    return (latitude >= 0) ? "clockwise" : "counterclockwise";
+  private static function getAzimuthDirection(latitude as Float) as Boolean {
+    return latitude >= 0;
   }
 
   private static function isLeapYear(year as Number) as Boolean {

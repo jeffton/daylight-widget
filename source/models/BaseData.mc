@@ -17,6 +17,6 @@ class BaseData {
   var longestDayOfYear as Number = 0;
   var sunTrack as SunTrack = new SunTrack(0.0f, 0.0f);
   var currentSunAzimuth as Float = 0.0f;
-  var azimuthDirection as String = "";
+  var isAzimuthClockwise as Boolean = true;
   var solarPosition as SolarPosition = new SolarPosition(0.0f, 0.0f, 0.0f, 0.0f);
 }

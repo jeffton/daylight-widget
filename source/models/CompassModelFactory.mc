@@ -48,7 +48,7 @@ class CompassModelFactory {
     model.currentSolarAltitude = solarPosition.altitude;
     model.minSunAzimuth = sunTrack.sunrise;
     model.maxSunAzimuth = sunTrack.sunset;
-    model.azimuthDirection = getAzimuthDirection(latitude);
+    model.isAzimuthClockwise = getAzimuthDirection(latitude);
 
     return model;
   }
@@ -69,7 +69,7 @@ class CompassModelFactory {
     return sunset.subtract(sunrise);
   }
 
-  private static function getAzimuthDirection(latitude as Float) as String {
-    return (latitude >= 0) ? "clockwise" : "counterclockwise";
+  private static function getAzimuthDirection(latitude as Float) as Boolean {
+    return latitude >= 0;
   }
 }

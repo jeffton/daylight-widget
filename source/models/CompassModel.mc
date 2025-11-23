@@ -9,6 +9,6 @@ class CompassModel {
   var minSunAzimuth as Float = 0.0f;
   var maxSunAzimuth as Float = 0.0f;
   var currentSunAzimuth as Float = 0.0f;
-  var azimuthDirection as String = "";
+  var isAzimuthClockwise as Boolean = true;
   var currentSolarAltitude as Float = 0.0f;
 }
