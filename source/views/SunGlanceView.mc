@@ -36,6 +36,13 @@ class SunGlanceView extends WatchUi.GlanceView {
 
     drawCompass(dc);
     drawDayLengthText(dc);
+    drawSeasonBitmap(dc);
+  }
+
+  private function drawSeasonBitmap(dc as Dc) as Void {
+    // var bitmap = WatchUi.loadResource(Rez.Drawables.beachSeason);
+    // dc.drawBitmap(40, 0, bitmap);
+    dc.drawRectangle(66, 15, 32, 32);
   }
 
   function onHide() as Void {}

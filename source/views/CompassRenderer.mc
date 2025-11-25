@@ -57,7 +57,6 @@ class CompassRenderer {
     var minAngle = relativeAngle(model.minSunAzimuth);
     var maxAngle = relativeAngle(model.maxSunAzimuth);
     var currentAngle = relativeAngle(activeAzimuth);
-    var overlayRadius = radius + 6;
 
     if (minAngle != maxAngle) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -66,7 +65,7 @@ class CompassRenderer {
       var endArcAngle = normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
       dc.drawArc(centerX, centerY, radius-15, direction, startArcAngle, endArcAngle);
-      dc.drawBitmap(centerX - overlayRadius, centerY - overlayRadius, ditherBitmap);
+      dc.drawBitmap(centerX - radius, centerY - radius, ditherBitmap);
     }
 
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
