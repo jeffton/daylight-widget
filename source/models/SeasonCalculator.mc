@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:glance)
 class SeasonCalculator {
 
   private static const BEACH_SEASON_THRESHOLD_SECONDS as Number = 36000;
