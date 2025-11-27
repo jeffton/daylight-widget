@@ -114,11 +114,11 @@ class YearCircleRenderer {
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(4);
     for (var idx = 0; idx < segments.size(); idx++) {
-      var segment = segments[idx];
-      if (segment[:season] != SeasonModel.ZEN) {
+      var segment = segments[idx] as SeasonSegment;
+      if (segment.season != SeasonModel.ZEN) {
         continue;
       }
-      drawSeasonArc(dc, model, x, y, radius, segment[:start], segment[:end]);
+      drawSeasonArc(dc, model, x, y, radius, segment.start, segment.end);
     }
   }
 
@@ -135,36 +135,28 @@ class YearCircleRenderer {
     return endDays;
   }
 
-  private function buildSeasonSegments(seasons as Array<SeasonModel.Season>, monthStartDays as Array<Number>, monthEndDays as Array<Number>) as Array<Dictionary> {
-    var segments = [];
-    var currentSegment = {
-      :season => seasons[0],
-      :start => monthStartDays[0],
-      :end => monthEndDays[0]
-    };
+  private function buildSeasonSegments(seasons as Array<SeasonModel.Season>, monthStartDays as Array<Number>, monthEndDays as Array<Number>) as Array<SeasonSegment> {
+    var segments = [] as Array<SeasonSegment>;
+    var currentSegment = new SeasonSegment(seasons[0], monthStartDays[0], monthEndDays[0]);
 
     for (var idx = 1; idx < seasons.size(); idx++) {
-      if (seasons[idx] == currentSegment[:season]) {
-        currentSegment[:end] = monthEndDays[idx];
+      if (seasons[idx] == currentSegment.season) {
+        currentSegment.end = monthEndDays[idx];
       } else {
         segments.add(currentSegment);
-        currentSegment = {
-          :season => seasons[idx],
-          :start => monthStartDays[idx],
-          :end => monthEndDays[idx]
-        };
+        currentSegment = new SeasonSegment(seasons[idx], monthStartDays[idx], monthEndDays[idx]);
       }
     }
     segments.add(currentSegment);
 
-    if (segments.size() > 1 && segments[0][:season] == segments[segments.size() - 1][:season]) {
-      var mergedSegments = [];
+    if (segments.size() > 1 && segments[0].season == segments[segments.size() - 1].season) {
+      var mergedSegments = [] as Array<SeasonSegment>;
       var firstSegment = segments[0];
       var lastSegment = segments[segments.size() - 1];
-      firstSegment[:start] = lastSegment[:start];
+      firstSegment.start = lastSegment.start;
       mergedSegments.add(firstSegment);
       for (var idx2 = 1; idx2 < segments.size() - 1; idx2++) {
-        mergedSegments.add(segments[idx2]);
+        mergedSegments.add(segments[idx2] as SeasonSegment);
       }
       return mergedSegments;
     }
@@ -175,7 +167,8 @@ class YearCircleRenderer {
   private function drawSeasonArc(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number, startDay as Number, endDay as Number) as Void {
     var startAngle = toArcAngle(getAngleForDay(model, startDay));
     var endAngle = toArcAngle(getAngleForDay(model, endDay));
-    dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
+    dc.setPenWidth(4);
+    dc.drawArc(x, y, radius-2, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
   }
 
   private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) as Array<Number> {
