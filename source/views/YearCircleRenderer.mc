@@ -139,7 +139,7 @@ class YearCircleRenderer {
     return endDays;
   }
 
-  private function buildSeasonSegments(seasons as Array<SeasonModel.Season>, monthStartDays as Array<Number>, monthEndDays as Array<Number>) {
+  private function buildSeasonSegments(seasons as Array<SeasonModel.Season>, monthStartDays as Array<Number>, monthEndDays as Array<Number>) as Array<Dictionary> {
     var segments = [];
     var currentSegment = {
       :season => seasons[0],
