@@ -134,7 +134,8 @@ class ModelFactory {
     yearModel.longestDayDuration = baseData.longestDayDuration;
     yearModel.currentDayDuration = baseData.currentDayDuration;
     yearModel.monthStartDays = getMonthStartDays(baseData.year);
-    yearModel.dayLengthSamples = getDayLengthSamples(baseData.startOfYear, baseData.location, baseData.daysInYear);
+    yearModel.dayLengthSamples = getDayLengthSamples(baseData.year, baseData.startOfYear, baseData.location);
+    yearModel.monthSeasons = getMonthSeasons(baseData.year, baseData.startOfYear, baseData.location, yearModel.dayLengthSamples);
     return yearModel;
   }
 
@@ -173,18 +174,12 @@ class ModelFactory {
     return days;
   }
 
-  private static function getDayLengthSamples(startOfYear as Moment, here, daysInYear as Number) as Array<DayLengthSample> {
+  private static function getDayLengthSamples(year as Number, startOfYear as Moment, here) as Array<DayLengthSample> {
     var samples = [] as Array<DayLengthSample>;
-    var dayIndex = 1;
-    while (dayIndex <= daysInYear) {
-      addDayLengthSample(samples, startOfYear, here, dayIndex);
-      dayIndex += 15;
+    for (var month = 1; month <= 12; month++) {
+      addDayLengthSample(samples, startOfYear, here, getDayOfYear(year, month, 1));
+      addDayLengthSample(samples, startOfYear, here, getDayOfYear(year, month, 15));
     }
-
-    if (samples.size() == 0 || samples[samples.size() - 1].day != daysInYear) {
-      addDayLengthSample(samples, startOfYear, here, daysInYear);
-    }
-
     return samples;
   }
 
@@ -193,6 +188,31 @@ class ModelFactory {
     if (sample != null) {
       samples.add(sample);
     }
+  }
+
+  private static function getMonthSeasons(year as Number, startOfYear as Moment, here, samples as Array<DayLengthSample>) as Array<SeasonModel.Season> {
+    var seasons = [] as Array<SeasonModel.Season>;
+    for (var month = 1; month <= 12; month++) {
+      var midMonthDay = getDayOfYear(year, month, 15);
+      var sample = findSampleForDay(samples, midMonthDay);
+      if (sample == null) {
+        sample = buildDayLengthSample(startOfYear, here, midMonthDay);
+      }
+      var durationSeconds = (sample == null) ? 0 : sample.duration.value();
+      var season = SeasonCalculator.determineSeason(durationSeconds);
+      seasons.add(season);
+    }
+    return seasons;
+  }
+
+  private static function findSampleForDay(samples as Array<DayLengthSample>, dayOfYear as Number) as DayLengthSample? {
+    for (var idx = 0; idx < samples.size(); idx++) {
+      var sample = samples[idx];
+      if (sample.day == dayOfYear) {
+        return sample;
+      }
+    }
+    return null;
   }
 
   private static function buildDayLengthSample(startOfYear as Moment, here, dayOfYear as Number) as DayLengthSample? {

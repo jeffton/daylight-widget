@@ -19,6 +19,7 @@ class YearCircleRenderer {
     var size = (subscreen.width < subscreen.height) ? subscreen.width : subscreen.height;
     var radius = Math.floor(size / 2).toNumber();
     drawDayLengthChart(dc, model, centerX, centerY, radius);
+    drawSeasonArcs(dc, model, centerX, centerY, radius);
     drawMonthIndicators(dc, model, centerX, centerY, radius);
     var angle = getAngleForDay(model, model.currentDayOfYear);
     drawNeedleGauge(dc, centerX, centerY, radius, angle);
@@ -86,9 +87,13 @@ class YearCircleRenderer {
 
   private function drawMonthIndicators(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) {
     var innerRadius = radius - 4;
-    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(2);
     for (var idx = 0; idx < model.monthStartDays.size(); idx++) {
+      if (!shouldDrawMonthIndicator(model, idx)) {
+        continue;
+      }
+
+      dc.setColor(getIndicatorColor(model, idx), Graphics.COLOR_TRANSPARENT);
       var angle = getAngleForDay(model, model.monthStartDays[idx]);
       var angleRad = Math.toRadians(angle);
 
@@ -99,6 +104,128 @@ class YearCircleRenderer {
 
       dc.drawLine(Math.round(innerX), Math.round(innerY), Math.round(outerX), Math.round(outerY));
     }
+  }
+
+  private function drawSeasonArcs(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) as Void {
+    var seasons = model.monthSeasons;
+    var monthStartDays = model.monthStartDays;
+    if (seasons.size() == 0 || seasons.size() != monthStartDays.size()) {
+      return;
+    }
+
+    var monthEndDays = getMonthEndDays(model);
+    var segments = buildSeasonSegments(seasons, monthStartDays, monthEndDays);
+    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.setPenWidth(4);
+    for (var idx = 0; idx < segments.size(); idx++) {
+      var segment = segments[idx];
+      if (segment[:season] != SeasonModel.ZEN) {
+        continue;
+      }
+      drawSeasonArc(dc, model, x, y, radius, segment[:start], segment[:end]);
+    }
+  }
+
+  private function getMonthEndDays(model as YearModel) as Array<Number> {
+    var endDays = [] as Array<Number>;
+    var monthStarts = model.monthStartDays;
+    for (var idx = 0; idx < monthStarts.size(); idx++) {
+      if (idx == monthStarts.size() - 1) {
+        endDays.add(model.daysInYear);
+      } else {
+        endDays.add(monthStarts[idx + 1] - 1);
+      }
+    }
+    return endDays;
+  }
+
+  private function buildSeasonSegments(seasons as Array<SeasonModel.Season>, monthStartDays as Array<Number>, monthEndDays as Array<Number>) {
+    var segments = [];
+    var currentSegment = {
+      :season => seasons[0],
+      :start => monthStartDays[0],
+      :end => monthEndDays[0]
+    };
+
+    for (var idx = 1; idx < seasons.size(); idx++) {
+      if (seasons[idx] == currentSegment[:season]) {
+        currentSegment[:end] = monthEndDays[idx];
+      } else {
+        segments.add(currentSegment);
+        currentSegment = {
+          :season => seasons[idx],
+          :start => monthStartDays[idx],
+          :end => monthEndDays[idx]
+        };
+      }
+    }
+    segments.add(currentSegment);
+
+    if (segments.size() > 1 && segments[0][:season] == segments[segments.size() - 1][:season]) {
+      var mergedSegments = [];
+      var firstSegment = segments[0];
+      var lastSegment = segments[segments.size() - 1];
+      firstSegment[:start] = lastSegment[:start];
+      mergedSegments.add(firstSegment);
+      for (var idx2 = 1; idx2 < segments.size() - 1; idx2++) {
+        mergedSegments.add(segments[idx2]);
+      }
+      return mergedSegments;
+    }
+
+    return segments;
+  }
+
+  private function drawSeasonArc(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number, startDay as Number, endDay as Number) as Void {
+    var daysInYear = model.daysInYear;
+    if (daysInYear <= 0) {
+      return;
+    }
+
+    var segmentLength = endDay - startDay + 1;
+    if (endDay < startDay) {
+      segmentLength = daysInYear - startDay + endDay + 1;
+    } else if (segmentLength <= 0) {
+      segmentLength = daysInYear;
+    }
+
+    var day = startDay;
+    var lastPoint = getPointOnCircle(model, x, y, radius, day);
+    for (var step = 1; step < segmentLength; step++) {
+      day += 1;
+      if (day > daysInYear) {
+        day = 1;
+      }
+      var point = getPointOnCircle(model, x, y, radius, day);
+      dc.drawLine(lastPoint[0], lastPoint[1], point[0], point[1]);
+      lastPoint = point;
+    }
+  }
+
+  private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) {
+    var angleRad = Math.toRadians(getAngleForDay(model, day));
+    var pointX = x - radius * Math.sin(angleRad);
+    var pointY = y - radius * Math.cos(angleRad);
+    return [Math.round(pointX), Math.round(pointY)];
+  }
+
+  private function shouldDrawMonthIndicator(model as YearModel, monthIndex as Number) as Boolean {
+    var seasons = model.monthSeasons;
+    var monthCount = model.monthStartDays.size();
+    if (monthCount == 0 || seasons.size() != monthCount) {
+      return true;
+    }
+
+    var previousIndex = (monthIndex + monthCount - 1) % monthCount;
+    return seasons[monthIndex] == seasons[previousIndex];
+  }
+
+  private function getIndicatorColor(model as YearModel, monthIndex as Number) as Number {
+    var seasons = model.monthSeasons;
+    if (seasons.size() == model.monthStartDays.size() && seasons[monthIndex] == SeasonModel.ZEN) {
+      return Graphics.COLOR_BLACK;
+    }
+    return Graphics.COLOR_WHITE;
   }
 
   private function getAngleForDay(model as YearModel, dayOfYear as Number) as Float {

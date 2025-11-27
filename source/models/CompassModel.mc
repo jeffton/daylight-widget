@@ -11,4 +11,5 @@ class CompassModel {
   var currentSunAzimuth as Float = 0.0f;
   var isAzimuthClockwise as Boolean = true;
   var currentSolarAltitude as Float = 0.0f;
+  var currentSeason as SeasonModel.Season = SeasonModel.ZEN;
 }

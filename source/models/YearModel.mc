@@ -12,4 +12,5 @@ class YearModel {
   var currentDayDuration as Time.Duration = new Time.Duration(0);
   var monthStartDays as Array<Number> = [];
   var dayLengthSamples as Array<DayLengthSample> = [];
+  var monthSeasons as Array<SeasonModel.Season> = [];
 }

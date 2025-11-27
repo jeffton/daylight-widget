@@ -10,6 +10,11 @@ class CompassModelFactory {
   static function buildModel() as CompassModel? {
     var today = Time.today();
     var now = Time.now();
+    var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
+    var year = dateInfo.year;
+    var currentDayOfYear = getDayOfYear(year, dateInfo.month, dateInfo.day);
+    var secondsFromYearStart = (currentDayOfYear - 1) * Gregorian.SECONDS_PER_DAY;
+    var startOfYear = today.subtract(new Time.Duration(secondsFromYearStart));
 
     var positionInfo = Position.getInfo();
     if (positionInfo.position == null) {
@@ -27,6 +32,9 @@ class CompassModelFactory {
     }
 
     var currentDayDuration = getDaylightDuration(sunriseToday, sunsetToday);
+    var midMonthDayOfYear = getDayOfYear(year, dateInfo.month, 15);
+    var midMonthMoment = startOfYear.add(new Time.Duration((midMonthDayOfYear - 1) * Gregorian.SECONDS_PER_DAY));
+    var midMonthDuration = currentDayDuration;
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
     var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
@@ -39,6 +47,10 @@ class CompassModelFactory {
     var hourAngle = solarPosition.hourAngle;
     var sunTrack = SolarCalculator.calculateSunriseSunsetAzimuth(latitude, declination);
     var currentSunAzimuth = SolarCalculator.calculateSunAzimuth(latitude, declination, hourAngle);
+    var calculatedMidMonthDuration = calculateDaylightDurationForMoment(here, midMonthMoment);
+    if (calculatedMidMonthDuration != null) {
+      midMonthDuration = calculatedMidMonthDuration;
+    }
 
     var model = new CompassModel();
     model.currentDayDuration = currentDayDuration;
@@ -49,6 +61,7 @@ class CompassModelFactory {
     model.minSunAzimuth = sunTrack.sunrise;
     model.maxSunAzimuth = sunTrack.sunset;
     model.isAzimuthClockwise = getAzimuthDirection(latitude);
+    model.currentSeason = SeasonCalculator.determineSeason(midMonthDuration.value());
 
     return model;
   }
@@ -71,5 +84,28 @@ class CompassModelFactory {
 
   private static function getAzimuthDirection(latitude as Float) as Boolean {
     return latitude >= 0;
+  }
+
+  private static function getDayOfYear(year as Number, month as Number, day as Number) as Number {
+    var monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (isLeapYear(year)) {
+      monthLengths[1] = 29;
+    }
+
+    var dayOfYear = day;
+    for (var idx = 0; idx < month - 1; idx++) {
+      dayOfYear += monthLengths[idx];
+    }
+    return dayOfYear;
+  }
+
+  private static function isLeapYear(year as Number) as Boolean {
+    if (year % 400 == 0) {
+      return true;
+    }
+    if (year % 100 == 0) {
+      return false;
+    }
+    return year % 4 == 0;
   }
 }
