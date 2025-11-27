@@ -115,7 +115,7 @@ class YearCircleRenderer {
 
     var monthEndDays = getMonthEndDays(model);
     var segments = buildSeasonSegments(seasons, monthStartDays, monthEndDays);
-    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+    dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(4);
     for (var idx = 0; idx < segments.size(); idx++) {
       var segment = segments[idx];
