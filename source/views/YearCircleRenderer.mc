@@ -109,10 +109,6 @@ class YearCircleRenderer {
   private function drawSeasonArcs(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) as Void {
     var seasons = model.monthSeasons;
     var monthStartDays = model.monthStartDays;
-    if (seasons.size() == 0 || seasons.size() != monthStartDays.size()) {
-      return;
-    }
-
     var monthEndDays = getMonthEndDays(model);
     var segments = buildSeasonSegments(seasons, monthStartDays, monthEndDays);
     dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -177,29 +173,9 @@ class YearCircleRenderer {
   }
 
   private function drawSeasonArc(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number, startDay as Number, endDay as Number) as Void {
-    var daysInYear = model.daysInYear;
-    if (daysInYear <= 0) {
-      return;
-    }
-
-    var segmentLength = endDay - startDay + 1;
-    if (endDay < startDay) {
-      segmentLength = daysInYear - startDay + endDay + 1;
-    } else if (segmentLength <= 0) {
-      segmentLength = daysInYear;
-    }
-
-    var day = startDay;
-    var lastPoint = getPointOnCircle(model, x, y, radius, day);
-    for (var step = 1; step < segmentLength; step++) {
-      day += 1;
-      if (day > daysInYear) {
-        day = 1;
-      }
-      var point = getPointOnCircle(model, x, y, radius, day);
-      dc.drawLine(lastPoint[0], lastPoint[1], point[0], point[1]);
-      lastPoint = point;
-    }
+    var startAngle = toArcAngle(getAngleForDay(model, startDay));
+    var endAngle = toArcAngle(getAngleForDay(model, endDay));
+    dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
   }
 
   private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) as Array<Number> {
@@ -207,6 +183,10 @@ class YearCircleRenderer {
     var pointX = x - radius * Math.sin(angleRad);
     var pointY = y - radius * Math.cos(angleRad);
     return [Math.round(pointX).toNumber(), Math.round(pointY).toNumber()];
+  }
+
+  private function toArcAngle(angle as Float) as Float {
+    return AngleUtils.normalizeAngle(angle + 90);
   }
 
   private function shouldDrawMonthIndicator(model as YearModel, monthIndex as Number) as Boolean {

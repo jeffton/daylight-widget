@@ -61,14 +61,6 @@ class SunView extends WatchUi.View {
     dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, "Ingen position", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
   }
 
-  private function normalizeAngle(angle as Float or Number) as Float {
-    var normalized = angle - 360.0 * Math.floor(angle / 360.0);
-    if (normalized < 0) {
-      normalized += 360;
-    }
-    return normalized.toFloat();
-  }
-
   private function startHeadingUpdates() as Void {
     if (headingTimer != null) {
       return;
@@ -95,7 +87,7 @@ class SunView extends WatchUi.View {
       return;
     }
     var headingDegrees = Math.toDegrees(currentHeading);
-    headingDegrees = normalizeAngle(headingDegrees);
+    headingDegrees = AngleUtils.normalizeAngle(headingDegrees);
     var delta = headingDegrees - compassHeading;
     if (delta < 0) {
       delta = -delta;

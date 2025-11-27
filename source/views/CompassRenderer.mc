@@ -61,8 +61,8 @@ class CompassRenderer {
     if (minAngle != maxAngle) {
       dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
       dc.setPenWidth(isGlance ? 26 : 40);
-      var startArcAngle = normalizeAngle(90 - minAngle);
-      var endArcAngle = normalizeAngle(90 - maxAngle);
+    var startArcAngle = AngleUtils.normalizeAngle(90 - minAngle);
+    var endArcAngle = AngleUtils.normalizeAngle(90 - maxAngle);
       var direction = isClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
       dc.drawArc(centerX, centerY, isGlance ? radius - 6 : radius-15, direction, startArcAngle, endArcAngle);
       dc.drawBitmap(centerX - radius - 6, centerY - radius - 6, ditherBitmap);
@@ -96,15 +96,7 @@ class CompassRenderer {
   }
 
   private function relativeAngle(angle as Float or Number) as Float {
-    return normalizeAngle(angle - compassHeading);
-  }
-
-  private function normalizeAngle(angle as Float or Number) as Float {
-    var normalized = angle - 360.0 * Math.floor(angle / 360.0);
-    if (normalized < 0) {
-      normalized += 360;
-    }
-    return normalized.toFloat();
+    return AngleUtils.normalizeAngle(angle - compassHeading);
   }
 
   private function getPointAtAngle(centerX as Number, centerY as Number, radius as Number, angle as Float or Number) as Array<Numeric> {
