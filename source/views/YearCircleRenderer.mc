@@ -202,11 +202,11 @@ class YearCircleRenderer {
     }
   }
 
-  private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) {
+  private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) as Array<Number> {
     var angleRad = Math.toRadians(getAngleForDay(model, day));
     var pointX = x - radius * Math.sin(angleRad);
     var pointY = y - radius * Math.cos(angleRad);
-    return [Math.round(pointX), Math.round(pointY)];
+    return [Math.round(pointX).toNumber(), Math.round(pointY).toNumber()];
   }
 
   private function shouldDrawMonthIndicator(model as YearModel, monthIndex as Number) as Boolean {
