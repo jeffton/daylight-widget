@@ -2,6 +2,7 @@ import Toybox.Time;
 import Toybox.Position;
 import Toybox.Lang;
 
+(:glance)
 class BaseData {
   var year as Number = 0;
   var location as Position.Location?;
