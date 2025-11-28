@@ -5,9 +5,9 @@ import Toybox.Weather;
 import Toybox.Lang;
 
 (:glance)
-class CompassDataFactory {
+class BaseDataFactory {
 
-  static function buildCompassData() as BaseData? {
+  static function buildBaseData() as BaseData? {
     var today = Time.today();
     var now = Time.now();
     var dateInfo = Gregorian.info(today, Time.FORMAT_SHORT);
@@ -59,21 +59,6 @@ class CompassDataFactory {
     baseData.solarPosition = solarPosition;
 
     return baseData;
-  }
-
-  static function buildCompassModel(baseData as BaseData) as CompassModel {
-    var compassModel = new CompassModel();
-    var currentDayDuration = baseData.currentDayDuration;
-    var previousDayDuration = baseData.previousDayDuration;
-    compassModel.currentDayDuration = currentDayDuration;
-    compassModel.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
-    compassModel.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
-    compassModel.minSunAzimuth = baseData.sunTrack.sunrise;
-    compassModel.maxSunAzimuth = baseData.sunTrack.sunset;
-    compassModel.currentSunAzimuth = baseData.currentSunAzimuth;
-    compassModel.isAzimuthClockwise = baseData.isAzimuthClockwise;
-    compassModel.currentSolarAltitude = baseData.solarPosition.altitude;
-    return compassModel;
   }
 
   static function getDayOfYear(year as Number, month as Number, day as Number) as Number {
