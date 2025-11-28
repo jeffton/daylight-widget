@@ -33,9 +33,6 @@ class BaseDataFactory {
 
     var yesterdayMoment = today.subtract(new Time.Duration(Gregorian.SECONDS_PER_DAY));
     var previousDayDuration = calculateDaylightDurationForMoment(here, yesterdayMoment);
-    if (previousDayDuration == null) {
-      previousDayDuration = currentDayDuration;
-    }
 
     var solarPosition = SolarCalculator.calculateSolarPosition(now, latitude, longitude);
     var declination = solarPosition.declination;
