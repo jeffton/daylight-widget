@@ -86,7 +86,8 @@ class YearCircleRenderer {
   }
 
   private function drawMonthIndicators(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number) {
-    var innerRadius = radius - 4;
+    var innerRadius = radius - 6;
+    var outerRadius = radius + 2;
     dc.setPenWidth(2);
     for (var idx = 0; idx < model.monthStartDays.size(); idx++) {
       if (!shouldDrawMonthIndicator(model, idx)) {
@@ -97,7 +98,7 @@ class YearCircleRenderer {
       var angle = getAngleForDay(model, model.monthStartDays[idx]);
       var angleRad = Math.toRadians(angle);
 
-      var outerX = x - radius * Math.sin(angleRad);
+      var outerX = x - outerRadius * Math.sin(angleRad);
       var outerY = y - radius * Math.cos(angleRad);
       var innerX = x - innerRadius * Math.sin(angleRad);
       var innerY = y - innerRadius * Math.cos(angleRad);
@@ -167,8 +168,8 @@ class YearCircleRenderer {
   private function drawSeasonArc(dc as Dc, model as YearModel, x as Number, y as Number, radius as Number, startDay as Number, endDay as Number) as Void {
     var startAngle = toArcAngle(getAngleForDay(model, startDay));
     var endAngle = toArcAngle(getAngleForDay(model, endDay));
-    dc.setPenWidth(4);
-    dc.drawArc(x, y, radius-2, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
+    dc.setPenWidth(6);
+    dc.drawArc(x, y, radius-3, Graphics.ARC_CLOCKWISE, startAngle, endAngle);
   }
 
   private function getPointOnCircle(model as YearModel, x as Number, y as Number, radius as Number, day as Number) as Array<Number> {
