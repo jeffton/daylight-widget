@@ -5,7 +5,7 @@
         Use "Monkey C: Edit Application" from the Visual Studio Code command palette
         to update the application attributes.
     -->
-  <iq:application id="03f25353-9e41-46d8-a1e2-49b9d058cb19" type="widget" name="@Strings.AppName" entry="YearWidgetApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0">
+  <iq:application id="03f25353-9e41-46d8-a1e2-49b9d058cb19" type="widget" name="@Strings.AppName" entry="DaylightApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.4.0">
     <!--
             Use the following from the Visual Studio Code comand palette to edit
             the build targets:

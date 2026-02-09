@@ -4,7 +4,7 @@ import Toybox.WatchUi;
 import Toybox.System;
 
 (:glance)
-class YearWidgetApp extends Application.AppBase {
+class DaylightApp extends Application.AppBase {
   var compassModel as CompassModel?;
   var yearModel as YearModel?;
   var isGlanceMode as Boolean = false;
@@ -52,6 +52,6 @@ class YearWidgetApp extends Application.AppBase {
   }
 }
 
-function getApp() as YearWidgetApp {
-  return Application.getApp() as YearWidgetApp;
+function getApp() as DaylightApp {
+  return Application.getApp() as DaylightApp;
 }
