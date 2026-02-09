@@ -43,6 +43,6 @@ class DayLengthFormatter {
     if (minutes < 10) {
       minuteStr = "0" + minuteStr;
     }
-    return hours.toString() + " t " + minuteStr;
+    return hours.toString() + " h " + minuteStr;
   }
 }
