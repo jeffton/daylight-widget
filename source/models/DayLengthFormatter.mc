@@ -1,4 +1,5 @@
 import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.Math;
 import Toybox.Lang;
 
@@ -43,6 +44,16 @@ class DayLengthFormatter {
     if (minutes < 10) {
       minuteStr = "0" + minuteStr;
     }
-    return hours.toString() + " t " + minuteStr;
+    return hours.toString() + " h " + minuteStr;
+  }
+
+  static function formatClockTime(moment as Moment) as String {
+    var info = Gregorian.info(moment, Time.FORMAT_SHORT);
+    var hourStr = info.hour.toString();
+    var minuteStr = info.min.toString();
+    if (info.min < 10) {
+      minuteStr = "0" + minuteStr;
+    }
+    return hourStr + ":" + minuteStr;
   }
 }

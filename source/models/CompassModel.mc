@@ -12,4 +12,6 @@ class CompassModel {
   var isAzimuthClockwise as Boolean = true;
   var currentSolarAltitude as Float = 0.0f;
   var currentSeason as SeasonModel.Season = SeasonModel.ZEN;
+  var sunriseDisplay as String = "--:--";
+  var sunsetDisplay as String = "--:--";
 }

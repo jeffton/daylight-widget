@@ -8,11 +8,15 @@ class SunGlanceView extends WatchUi.GlanceView {
 
   var compassModel as CompassModel?;
   var overlayBitmap as BitmapResource;
+  var beachSeasonBitmap as BitmapResource;
+  var zenSeasonBitmap as BitmapResource;
   var compassRenderer as CompassRenderer;
 
   function initialize() {
     GlanceView.initialize();
     overlayBitmap = WatchUi.loadResource(Rez.Drawables.dither);
+    beachSeasonBitmap = WatchUi.loadResource(Rez.Drawables.beachSeason);
+    zenSeasonBitmap = WatchUi.loadResource(Rez.Drawables.zenSeason);
     compassRenderer = new CompassRenderer(overlayBitmap, true);
   }
 
@@ -36,13 +40,15 @@ class SunGlanceView extends WatchUi.GlanceView {
 
     drawCompass(dc);
     drawDayLengthText(dc);
-    // drawSeasonBitmap(dc);
+    drawSeasonBitmap(dc);
   }
 
   private function drawSeasonBitmap(dc as Dc) as Void {
-    // var bitmap = WatchUi.loadResource(Rez.Drawables.beachSeason);
-    // dc.drawBitmap(40, 0, bitmap);
-    dc.drawRectangle(66, 15, 32, 32);
+    var bitmap = beachSeasonBitmap;
+    if (compassModel.currentSeason == SeasonModel.ZEN) {
+      bitmap = zenSeasonBitmap;
+    }
+    dc.drawBitmap(64, 15, bitmap);
   }
 
   function onHide() as Void {}

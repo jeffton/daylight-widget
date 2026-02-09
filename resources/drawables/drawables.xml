@@ -2,5 +2,6 @@
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
     <bitmap id="dither" filename="dither.png" dithering="none" scope="glance" />
     <bitmap id="dither_large" filename="dither-large.png" dithering="none" />
-    <!-- <bitmap id="beachSeason" filename="beach-season.png" dithering="none" scope="glance" /> -->
+    <bitmap id="beachSeason" filename="beach-season.png" dithering="none" scope="glance" />
+    <bitmap id="zenSeason" filename="zen-season.png" dithering="none" scope="glance" />
 </drawables>

@@ -50,7 +50,7 @@ class SunView extends WatchUi.View {
     var compassRadius = 60;
     compassRenderer.draw(dc, compassModel, compassHeading, compassX, compassY, compassRadius, 8);
 
-    drawDayLengthText(dc);
+    drawSunriseSunsetText(dc);
     drawDayLengthBar(dc);
     yearCircleRenderer.draw(dc, yearModel);
   }
@@ -99,11 +99,11 @@ class SunView extends WatchUi.View {
     }
   }
 
-  private function drawDayLengthText(dc as Dc) {
-    var x = 64;
-    var y = 2;
-    dc.drawText(x, y, Graphics.FONT_MEDIUM, compassModel.currentDayLengthDisplay, Graphics.TEXT_JUSTIFY_CENTER);
-    dc.drawText(x - 6, y + 22, Graphics.FONT_SMALL, compassModel.dayLengthChange, Graphics.TEXT_JUSTIFY_CENTER);
+  private function drawSunriseSunsetText(dc as Dc) {
+    var x = 92;
+    var y = 0;
+    dc.drawText(x, y, Graphics.FONT_SMALL, compassModel.sunriseDisplay, Graphics.TEXT_JUSTIFY_RIGHT);
+    dc.drawText(x, y + 20, Graphics.FONT_SMALL, compassModel.sunsetDisplay, Graphics.TEXT_JUSTIFY_RIGHT);
   }
 
   private function drawDayLengthBar(dc as Dc) {
