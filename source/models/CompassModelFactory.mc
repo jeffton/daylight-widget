@@ -1,5 +1,6 @@
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.Weather;
 
 (:glance)
 class CompassModelFactory {
@@ -24,6 +25,19 @@ class CompassModelFactory {
     compassModel.currentDayDuration = currentDayDuration;
     compassModel.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
     compassModel.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
+
+    var today = Time.today();
+    if (baseData.location != null) {
+      var sunrise = Weather.getSunrise(baseData.location, today);
+      var sunset = Weather.getSunset(baseData.location, today);
+      if (sunrise != null) {
+        compassModel.sunriseDisplay = DayLengthFormatter.formatClockTime(sunrise);
+      }
+      if (sunset != null) {
+        compassModel.sunsetDisplay = DayLengthFormatter.formatClockTime(sunset);
+      }
+    }
+
     compassModel.minSunAzimuth = baseData.sunTrack.sunrise;
     compassModel.maxSunAzimuth = baseData.sunTrack.sunset;
     compassModel.currentSunAzimuth = baseData.currentSunAzimuth;

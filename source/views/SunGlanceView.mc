@@ -48,7 +48,7 @@ class SunGlanceView extends WatchUi.GlanceView {
     if (compassModel.currentSeason == SeasonModel.ZEN) {
       bitmap = zenSeasonBitmap;
     }
-    dc.drawBitmap(66, 15, bitmap);
+    dc.drawBitmap(64, 15, bitmap);
   }
 
   function onHide() as Void {}
