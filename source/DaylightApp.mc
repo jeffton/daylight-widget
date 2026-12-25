@@ -1,21 +1,14 @@
 import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
-import Toybox.System;
 
 (:glance)
 class DaylightApp extends Application.AppBase {
   var compassModel as CompassModel?;
   var yearModel as YearModel?;
-  var isGlanceMode as Boolean = false;
 
   function initialize() {
     AppBase.initialize();
-    var deviceSettings = System.getDeviceSettings();
-    isGlanceMode = deviceSettings.isGlanceModeEnabled;
-    if (!isGlanceMode) {
-      loadModels();
-    }
   }
 
   // onStart() is called on application start up

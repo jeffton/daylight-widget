@@ -1,38 +1,23 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
-import Toybox.Activity;
-import Toybox.Timer;
 import Toybox.WatchUi;
 
-class SunView extends WatchUi.View {
+class SunView extends SolarHeadingView {
 
   var compassModel as CompassModel?;
   var yearModel as YearModel?;
-  var compassHeading as Float = 0.0f;
-  var hasHeading as Boolean = false;
-  var headingTimer as Timer.Timer?;
   var bitmaps as Bitmaps;
   var compassRenderer as CompassRenderer;
   var yearCircleRenderer as YearCircleRenderer;
 
   function initialize(compassModel as CompassModel?, yearModel as YearModel?) {
-    View.initialize();
+    SolarHeadingView.initialize();
     self.compassModel = compassModel;
     self.yearModel = yearModel;
     bitmaps = new Bitmaps();
     compassRenderer = new CompassRenderer(bitmaps.ditherLarge.getBitmap(), false);
     yearCircleRenderer = new YearCircleRenderer(bitmaps);
-  }
-
-  function onShow() as Void {
-    View.onShow();
-    startHeadingUpdates();
-  }
-
-  function onHide() as Void {
-    View.onHide();
-    stopHeadingUpdates();
   }
 
   function onUpdate(dc as Dc) as Void {
@@ -59,44 +44,6 @@ class SunView extends WatchUi.View {
     var centerX = dc.getWidth() / 2;
     var centerY = dc.getHeight() / 2;
     dc.drawText(centerX, centerY, Graphics.FONT_MEDIUM, "Ingen position", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-  }
-
-  private function startHeadingUpdates() as Void {
-    if (headingTimer != null) {
-      return;
-    }
-    headingTimer = new Timer.Timer();
-    headingTimer.start(method(:pollHeading), 250, true);
-  }
-
-  private function stopHeadingUpdates() as Void {
-    if (headingTimer == null) {
-      return;
-    }
-    headingTimer.stop();
-    headingTimer = null;
-  }
-
-  function pollHeading() as Void {
-    var info = Activity.getActivityInfo();
-    if (info == null) {
-      return;
-    }
-    var currentHeading = info.currentHeading;
-    if (currentHeading == null) {
-      return;
-    }
-    var headingDegrees = Math.toDegrees(currentHeading);
-    headingDegrees = AngleUtils.normalizeAngle(headingDegrees);
-    var delta = headingDegrees - compassHeading;
-    if (delta < 0) {
-      delta = -delta;
-    }
-    if (!hasHeading || delta >= 0.5) {
-      compassHeading = headingDegrees.toFloat();
-      hasHeading = true;
-      WatchUi.requestUpdate();
-    }
   }
 
   private function drawSunriseSunsetText(dc as Dc) {
