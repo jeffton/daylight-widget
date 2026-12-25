@@ -11,9 +11,24 @@ class ModelFactory {
     }
 
     var models = new AppModels();
-    models.compassModel = CompassModelFactory.buildFromBaseData(baseData);
-    models.yearModel = buildYearModel(baseData);
+    var compassModel = CompassModelFactory.buildFromBaseData(baseData);
+    var yearModel = buildYearModel(baseData);
+    compassModel.currentSeason = getCurrentSeason(yearModel);
+    models.compassModel = compassModel;
+    models.yearModel = yearModel;
     return models;
+  }
+
+  private static function getCurrentSeason(yearModel as YearModel) as SeasonModel.Season {
+    var monthStarts = yearModel.monthStartDays;
+    var seasons = yearModel.monthSeasons;
+    var day = yearModel.currentDayOfYear;
+    for (var idx = monthStarts.size() - 1; idx >= 0; idx--) {
+      if (day >= monthStarts[idx]) {
+        return seasons[idx];
+      }
+    }
+    return seasons[0];
   }
 
   private static function buildYearModel(baseData as BaseData) as YearModel {

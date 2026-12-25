@@ -6,9 +6,13 @@ import Toybox.WatchUi;
 class SunGlanceView extends WatchUi.GlanceView {
 
   private var compassModel as CompassModel?;
+  private var beachSeasonBitmap as BitmapResource;
+  private var zenSeasonBitmap as BitmapResource;
 
   function initialize() {
     GlanceView.initialize();
+    beachSeasonBitmap = WatchUi.loadResource(Rez.Drawables.BeachSeasonGlance) as BitmapResource;
+    zenSeasonBitmap = WatchUi.loadResource(Rez.Drawables.ZenSeasonGlance) as BitmapResource;
   }
 
   function onShow() as Void {
@@ -19,9 +23,6 @@ class SunGlanceView extends WatchUi.GlanceView {
   function onUpdate(dc as Dc) as Void {
     dc.setAntiAlias(true);
     var centerY = dc.getHeight() / 2;
-    var radius = centerY < 29 ? centerY - 5 : 24;
-    var dialX = dc.getWidth() / 2 - 110;
-    var align = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
 
     if (compassModel == null) {
       compassModel = CompassModelFactory.buildModel();
@@ -30,19 +31,25 @@ class SunGlanceView extends WatchUi.GlanceView {
     var model = compassModel;
     if (model == null) {
       DaylightTheme.ink(dc, DaylightTheme.MUTED);
-      dc.drawText(dialX - 17, centerY, Graphics.FONT_SMALL, "Ingen position", align);
+      dc.drawText(40, centerY, Graphics.FONT_SMALL, "Ingen position", DaylightTheme.LEFT);
       return;
     }
 
-    SolarDial.draw(dc, model, dialX, centerY, radius, 0.0f, true);
-    var textX = dialX + radius + 14;
-    DaylightTheme.ink(dc, DaylightTheme.WHITE);
-    dc.drawText(textX, centerY - 24, Graphics.FONT_SMALL, model.currentDayLengthDisplay, align);
-    DaylightTheme.ink(dc, DaylightTheme.MUTED);
-    dc.drawText(textX, centerY, Graphics.FONT_XTINY, model.dayLengthChange, align);
+    var dialX = 54;
+    var dialY = centerY + 5;
+    var dialRadius = 29;
+    SolarDial.draw(dc, model, dialX, dialY, dialRadius, 0.0f, true);
 
-    var isBeach = model.currentSeason == SeasonModel.BEACH;
-    DaylightTheme.ink(dc, isBeach ? DaylightTheme.SUN : DaylightTheme.NIGHT);
-    dc.drawText(textX, centerY + 20, Graphics.FONT_XTINY, isBeach ? "BEACH" : "ZEN", align);
+    var textX = 89;
+    DaylightTheme.ink(dc, DaylightTheme.WHITE);
+    dc.drawText(textX, centerY - 19, Graphics.FONT_MEDIUM, model.currentDayLengthDisplay, DaylightTheme.LEFT);
+
+    var seasonBitmap = (model.currentSeason == SeasonModel.BEACH) ? beachSeasonBitmap : zenSeasonBitmap;
+    var bottomY = centerY + 19;
+    dc.drawBitmap(textX - 2, bottomY - seasonBitmap.getHeight() / 2, seasonBitmap);
+
+    var changeX = textX + seasonBitmap.getWidth() + 3;
+    DaylightTheme.ink(dc, DaylightTheme.deltaColor(model.dayLengthChange));
+    dc.drawText(changeX, bottomY, Graphics.FONT_XTINY, model.dayLengthChange, DaylightTheme.LEFT);
   }
 }

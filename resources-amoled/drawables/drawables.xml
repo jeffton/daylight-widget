@@ -1,3 +1,11 @@
 <drawables>
   <bitmap id="LauncherIcon" filename="launcher_icon.svg" />
+  <bitmap id="BeachSeason" filename="beach-season.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BeachSeasonDim" filename="beach-season-dim.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="ZenSeason" filename="zen-season.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="ZenSeasonDim" filename="zen-season-dim.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunRise" filename="sun-rise.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunSet" filename="sun-set.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BeachSeasonGlance" filename="beach-season-glance.png" automaticPalette="false" dithering="none" compress="true" scope="glance" />
+  <bitmap id="ZenSeasonGlance" filename="zen-season-glance.png" automaticPalette="false" dithering="none" compress="true" scope="glance" />
 </drawables>
