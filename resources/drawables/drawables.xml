@@ -1,7 +1,11 @@
-<drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
-    <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
-    <bitmap id="dither" filename="dither.png" dithering="none" scope="glance" />
-    <bitmap id="dither_large" filename="dither-large.png" dithering="none" />
-    <bitmap id="beachSeason" filename="beach-season.png" dithering="none" scope="glance" />
-    <bitmap id="zenSeason" filename="zen-season.png" dithering="none" scope="glance" />
+<drawables>
+  <bitmap id="LauncherIcon" filename="launcher_icon.svg" />
+  <bitmap id="BeachSeason" filename="beach-season.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BeachSeasonDim" filename="beach-season-dim.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="ZenSeason" filename="zen-season.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="ZenSeasonDim" filename="zen-season-dim.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunRise" filename="sun-rise.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="SunSet" filename="sun-set.png" automaticPalette="false" dithering="none" compress="true" />
+  <bitmap id="BeachSeasonGlance" filename="beach-season-glance.png" automaticPalette="false" dithering="none" compress="true" scope="glance" />
+  <bitmap id="ZenSeasonGlance" filename="zen-season-glance.png" automaticPalette="false" dithering="none" compress="true" scope="glance" />
 </drawables>

@@ -6,7 +6,7 @@ import tempfile
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "resources-amoled/drawables"
+OUT = Path(__file__).resolve().parents[1] / "resources/drawables"
 
 
 def render_svg(svg, width, height, filename, opacity=1.0):
