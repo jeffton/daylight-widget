@@ -2,7 +2,7 @@
 
 Garmin widget for the Instinct 3 AMOLED 45 mm. The glance shows today's daylight, the change since yesterday, and the sun's position. Open it for sunrise and sunset times, a rotating solar compass, and the year at a glance.
 
-On the AMOLED dial, layered golden arcs show the daylight sweep and blue marks the sun below the horizon. The season dial pairs the year curve with Beach and Zen season icons, amber months for Beach season, and blue months for Zen season. The bar below the dials shows today's daylight between the shortest and longest days of the year.
+On the AMOLED dial, a translucent golden cone extends to the center to show the daylight sweep and directions, and blue marks the sun below the horizon. The season dial pairs the year curve with Beach and Zen season icons, amber months for Beach season, and blue months for Zen season. The bar below the dials shows today's daylight between the shortest and longest days of the year.
 
 ## Build
 

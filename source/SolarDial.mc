@@ -29,6 +29,53 @@ class SolarDial {
     }
   }
 
+  static function coneSweepDegrees(model as CompassModel) as Float {
+    if (model.isAzimuthClockwise) {
+      return AngleUtils.normalizeAngle(model.maxSunAzimuth - model.minSunAzimuth);
+    }
+    return AngleUtils.normalizeAngle(model.minSunAzimuth - model.maxSunAzimuth);
+  }
+
+  static function buildConePolygon(
+    model as CompassModel,
+    x as Number,
+    y as Number,
+    coneRadius as Number,
+    heading as Float
+  ) as Array<[Number, Number]> {
+    var sweep = coneSweepDegrees(model);
+    if (sweep <= 0.0f) {
+      return [] as Array<[Number, Number]>;
+    }
+
+    var steps = Math.ceil(sweep / 6.0f).toNumber();
+    if (steps < 1) {
+      steps = 1;
+    } else if (steps > 60) {
+      steps = 60;
+    }
+
+    var startBearing = model.minSunAzimuth - heading;
+    var stepDelta = (model.isAzimuthClockwise ? sweep : -sweep) / steps.toFloat();
+    var points = [[x, y]] as Array<[Number, Number]>;
+    for (var i = 0; i <= steps; i++) {
+      points.add(DaylightTheme.point(x, y, coneRadius, startBearing + i * stepDelta));
+    }
+    return points;
+  }
+
+  static function arcAnglesForSweep(model as CompassModel, heading as Float, sweep as Float) as [Number, Number] {
+    var startAngle = Math.round(AngleUtils.normalizeAngle(90.0f - model.minSunAzimuth + heading)).toNumber() % 360;
+    var endAngle = Math.round(AngleUtils.normalizeAngle(90.0f - model.maxSunAzimuth + heading)).toNumber() % 360;
+    if (startAngle == endAngle) {
+      var nudge = (sweep < 180.0f)
+        ? (model.isAzimuthClockwise ? 359 : 1)
+        : (model.isAzimuthClockwise ? 1 : 359);
+      endAngle = (startAngle + nudge) % 360;
+    }
+    return [startAngle, endAngle];
+  }
+
   private static function drawDaySweep(
     dc as Dc,
     model as CompassModel,
@@ -39,29 +86,33 @@ class SolarDial {
     heading as Float,
     compact as Boolean
   ) as Void {
-    var startAngle = Math.round(AngleUtils.normalizeAngle(90.0f - model.minSunAzimuth + heading)).toNumber() % 360;
-    var endAngle = Math.round(AngleUtils.normalizeAngle(90.0f - model.maxSunAzimuth + heading)).toNumber() % 360;
-    var direction = model.isAzimuthClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
-
-    dc.setPenWidth(compact ? 3 : 5);
-    DaylightTheme.ink(dc, DaylightTheme.TRACK);
-    dc.drawCircle(x, y, trackRadius);
-
-    if (startAngle == endAngle) {
+    var sweep = coneSweepDegrees(model);
+    if (sweep <= 0.0f) {
       if (model.currentDayDuration.value() >= 43200) {
         drawFullRingSweep(dc, x, y, radius, trackRadius, compact);
+      } else {
+        drawTrackRing(dc, x, y, trackRadius, compact);
       }
       return;
     }
 
-    if (compact) {
-      DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_DEEP);
-      dc.setPenWidth(14);
-      dc.drawArc(x, y, radius - 14, direction, startAngle, endAngle);
+    var conePoints = buildConePolygon(model, x, y, trackRadius, heading);
+    if (conePoints.size() >= 3) {
+      DaylightTheme.ink(dc, DaylightTheme.SUN_CONE);
+      dc.fillPolygon(conePoints);
+    }
 
+    drawTrackRing(dc, x, y, trackRadius, compact);
+
+    var arcAngles = arcAnglesForSweep(model, heading, sweep);
+    var startAngle = arcAngles[0];
+    var endAngle = arcAngles[1];
+    var direction = model.isAzimuthClockwise ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
+
+    if (compact) {
       DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_MID);
-      dc.setPenWidth(7);
-      dc.drawArc(x, y, radius - 9, direction, startAngle, endAngle);
+      dc.setPenWidth(5);
+      dc.drawArc(x, y, radius - 7, direction, startAngle, endAngle);
 
       DaylightTheme.ink(dc, DaylightTheme.SUN_AMBER);
       dc.setPenWidth(4);
@@ -69,13 +120,12 @@ class SolarDial {
       return;
     }
 
-    DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_DEEP);
-    dc.setPenWidth(28);
-    dc.drawArc(x, y, radius - 26, direction, startAngle, endAngle);
-
     DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_MID);
-    dc.setPenWidth(14);
-    dc.drawArc(x, y, radius - 15, direction, startAngle, endAngle);
+    dc.setPenWidth(10);
+    dc.drawArc(x, y, trackRadius - 6, direction, startAngle, endAngle);
+
+    drawConeEdge(dc, x, y, trackRadius, model.minSunAzimuth - heading, DaylightTheme.SUN_CONE_RISE_EDGE);
+    drawConeEdge(dc, x, y, trackRadius, model.maxSunAzimuth - heading, DaylightTheme.SUN_CONE_SET_EDGE);
 
     DaylightTheme.ink(dc, DaylightTheme.SUN_AMBER);
     dc.setPenWidth(6);
@@ -85,10 +135,26 @@ class SolarDial {
     drawHorizonTick(dc, x, y, trackRadius, model.maxSunAzimuth - heading, DaylightTheme.SUN_CORAL);
   }
 
+  private static function drawTrackRing(dc as Dc, x as Number, y as Number, trackRadius as Number, compact as Boolean) as Void {
+    dc.setPenWidth(compact ? 3 : 5);
+    DaylightTheme.ink(dc, DaylightTheme.TRACK);
+    dc.drawCircle(x, y, trackRadius);
+  }
+
+  private static function drawConeEdge(dc as Dc, x as Number, y as Number, trackRadius as Number, bearing as Float, color as Number) as Void {
+    var edge = DaylightTheme.point(x, y, trackRadius - 3, bearing);
+    DaylightTheme.ink(dc, color);
+    dc.setPenWidth(1);
+    dc.drawLine(x, y, edge[0], edge[1]);
+  }
+
   private static function drawFullRingSweep(dc as Dc, x as Number, y as Number, radius as Number, trackRadius as Number, compact as Boolean) as Void {
-    DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_DEEP);
-    dc.setPenWidth(compact ? 14 : 26);
-    dc.drawCircle(x, y, compact ? radius - 14 : radius - 25);
+    DaylightTheme.ink(dc, DaylightTheme.SUN_CONE);
+    dc.fillCircle(x, y, trackRadius);
+
+    DaylightTheme.ink(dc, DaylightTheme.SUN_GLOW_MID);
+    dc.setPenWidth(compact ? 5 : 10);
+    dc.drawCircle(x, y, compact ? radius - 7 : trackRadius - 6);
 
     DaylightTheme.ink(dc, DaylightTheme.SUN_AMBER);
     dc.setPenWidth(compact ? 4 : 6);
@@ -160,9 +226,9 @@ class SolarDial {
     var orbColor = isDay ? DaylightTheme.SUN_GOLD : DaylightTheme.NIGHT_BLUE;
     var coreColor = isDay ? DaylightTheme.SUN_CORE : DaylightTheme.NIGHT_CORE;
 
-    var haloR = compact ? 7 : 10;
-    var orbR = compact ? 5 : 7;
-    var coreR = compact ? 2 : 3;
+    var haloR = compact ? 8 : 12;
+    var orbR = compact ? 6 : 9;
+    var coreR = compact ? 3 : 4;
 
     DaylightTheme.ink(dc, glowColor);
     dc.fillCircle(sun[0], sun[1], haloR);

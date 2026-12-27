@@ -15,8 +15,10 @@ module DaylightTheme {
   const SUN_GOLD as Number = 0xFFD054;
   const SUN_AMBER as Number = 0xFF9F2E;
   const SUN_CORAL as Number = 0xFF6B35;
+  const SUN_CONE as Number = 0x322212;
+  const SUN_CONE_RISE_EDGE as Number = 0x684E24;
+  const SUN_CONE_SET_EDGE as Number = 0x683822;
   const SUN_GLOW_MID as Number = 0x6E3E0E;
-  const SUN_GLOW_DEEP as Number = 0x2D1B09;
 
   const BEACH_ARC as Number = 0xFFB02E;
   const BEACH_CURVE as Number = 0xFFD25A;
