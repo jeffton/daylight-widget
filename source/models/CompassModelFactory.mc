@@ -1,3 +1,4 @@
+import Toybox.Lang;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Weather;
@@ -11,14 +12,14 @@ class CompassModelFactory {
       return null;
     }
 
-    var model = buildFromBaseData(baseData);
+    var model = buildFromBaseData(baseData, false);
     var midMonthDuration = getMidMonthDuration(baseData);
     model.currentSeason = SeasonCalculator.determineSeason(midMonthDuration.value());
 
     return model;
   }
 
-  static function buildFromBaseData(baseData as BaseData) as CompassModel {
+  static function buildFromBaseData(baseData as BaseData, includeSunEvents as Boolean) as CompassModel {
     var compassModel = new CompassModel();
     var currentDayDuration = baseData.currentDayDuration;
     var previousDayDuration = baseData.previousDayDuration;
@@ -26,8 +27,8 @@ class CompassModelFactory {
     compassModel.currentDayLengthDisplay = DayLengthFormatter.formatDayLengthString(currentDayDuration);
     compassModel.dayLengthChange = DayLengthFormatter.formatDayLengthChange(currentDayDuration, previousDayDuration);
 
-    var today = Time.today();
-    if (baseData.location != null) {
+    if (includeSunEvents) {
+      var today = Time.today();
       var sunrise = Weather.getSunrise(baseData.location, today);
       var sunset = Weather.getSunset(baseData.location, today);
       if (sunrise != null) {

@@ -5,12 +5,24 @@ import Toybox.Math;
 (:glance)
 class SolarDial {
   static function draw(dc as Dc, model as CompassModel, x as Number, y as Number, radius as Number, heading as Float, compact as Boolean) as Void {
-    var trackRadius = radius - (compact ? 4 : 7);
+    var cone = buildConePolygon(model, x, y, getTrackRadius(radius, compact), heading);
+    drawWithCone(dc, model, x, y, radius, heading, compact, cone);
+  }
+
+  static function buildCompactCone(model as CompassModel, x as Number, y as Number, radius as Number) as Array<[Number, Number]> {
+    return buildConePolygon(model, x, y, getTrackRadius(radius, true), 0.0f);
+  }
+
+  static function drawWithCone(
+    dc as Dc, model as CompassModel, x as Number, y as Number, radius as Number,
+    heading as Float, compact as Boolean, cone as Array<[Number, Number]>
+  ) as Void {
+    var trackRadius = getTrackRadius(radius, compact);
 
     DaylightTheme.ink(dc, DaylightTheme.DIAL_BG);
     dc.fillCircle(x, y, radius);
 
-    drawDaySweep(dc, model, x, y, radius, trackRadius, heading, compact);
+    drawDaySweep(dc, model, x, y, radius, trackRadius, heading, compact, cone);
 
     dc.setPenWidth(compact ? 1 : 2);
     DaylightTheme.ink(dc, DaylightTheme.DIAL_RIM);
@@ -27,6 +39,10 @@ class SolarDial {
     if (!compact) {
       drawAltitude(dc, model, x, y);
     }
+  }
+
+  private static function getTrackRadius(radius as Number, compact as Boolean) as Number {
+    return radius - (compact ? 4 : 7);
   }
 
   static function coneSweepDegrees(model as CompassModel) as Float {
@@ -84,7 +100,8 @@ class SolarDial {
     radius as Number,
     trackRadius as Number,
     heading as Float,
-    compact as Boolean
+    compact as Boolean,
+    cone as Array<[Number, Number]>
   ) as Void {
     var sweep = coneSweepDegrees(model);
     if (sweep <= 0.0f) {
@@ -96,11 +113,8 @@ class SolarDial {
       return;
     }
 
-    var conePoints = buildConePolygon(model, x, y, trackRadius, heading);
-    if (conePoints.size() >= 3) {
-      DaylightTheme.ink(dc, DaylightTheme.SUN_CONE);
-      dc.fillPolygon(conePoints);
-    }
+    DaylightTheme.ink(dc, DaylightTheme.SUN_CONE);
+    dc.fillPolygon(cone);
 
     drawTrackRing(dc, x, y, trackRadius, compact);
 

@@ -11,7 +11,7 @@ class ModelFactory {
     }
 
     var models = new AppModels();
-    var compassModel = CompassModelFactory.buildFromBaseData(baseData);
+    var compassModel = CompassModelFactory.buildFromBaseData(baseData, true);
     var yearModel = buildYearModel(baseData);
     compassModel.currentSeason = getCurrentSeason(yearModel);
     models.compassModel = compassModel;
